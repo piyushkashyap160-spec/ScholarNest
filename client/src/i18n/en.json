@@ -283,6 +283,7 @@
     "mismatches": "Mismatches Found",
     "noMismatches": "OCR check passed cleanly.",
     "finishBtn": "Go to My Applications",
+    "missingRequired": "Upload all required documents to continue ({count} remaining).",
     "error": "Could not submit application.",
     "uploadError": "Upload failed. Please use PDF, JPG, or PNG under 5 MB.",
     "viewFile": "Open File",

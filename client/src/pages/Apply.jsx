@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, CheckCircle2, ExternalLink, FileUp, Send } from 'lucide-react';
 import axiosClient from '../api/axiosClient';
 import { useAuth } from '../context/AuthContext';
@@ -12,6 +12,7 @@ const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:5001/api')
 
 const Apply = () => {
   const { schemeId } = useParams();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { t } = useLanguage();
 
@@ -96,6 +97,7 @@ const Apply = () => {
   if (error && !scheme) return <ErrorState message={error} />;
 
   const loc = getSchemeLocalized(scheme, t);
+  const missingRequiredDocs = (scheme.requiredDocuments || []).filter((d) => d.required && !docsByKey[d.key]);
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -201,7 +203,21 @@ const Apply = () => {
               );
             })}
 
-            <Link to="/applications" className="btn-primary py-3 px-6">{t('apply.finishBtn')}</Link>
+            {missingRequiredDocs.length > 0 && (
+              <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs font-medium flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0" />
+                <span>{t('apply.missingRequired').replace('{count}', String(missingRequiredDocs.length))}</span>
+              </div>
+            )}
+
+            <button
+              type="button"
+              disabled={missingRequiredDocs.length > 0}
+              onClick={() => navigate('/applications')}
+              className="btn-primary py-3 px-6"
+            >
+              {t('apply.finishBtn')}
+            </button>
           </div>
         </div>
       )}
