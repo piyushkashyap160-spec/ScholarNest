@@ -96,6 +96,15 @@ export const getMyApplications = async (req, res, next) => {
   }
 };
 
+const hasAllRequiredDocs = (app, uploadedDocs = []) => {
+  const requiredKeys = (app.schemeId?.requiredDocuments || [])
+    .filter((d) => d.required !== false)
+    .map((d) => d.key);
+  if (requiredKeys.length === 0) return true;
+  const uploadedKeys = new Set(uploadedDocs.map((d) => d.docKey));
+  return requiredKeys.every((k) => uploadedKeys.has(k));
+};
+
 export const getAllApplications = async (req, res, next) => {
   try {
     const filter = {};
@@ -119,7 +128,9 @@ export const getAllApplications = async (req, res, next) => {
       docsByApp[k].push(d);
     }
 
-    const enriched = applications.map((a) => ({ ...a, documents: docsByApp[String(a._id)] || [] }));
+    const enriched = applications
+      .map((a) => ({ ...a, documents: docsByApp[String(a._id)] || [] }))
+      .filter((a) => hasAllRequiredDocs(a, a.documents));
     res.json({ success: true, applications: enriched });
   } catch (error) {
     next(error);
@@ -152,15 +163,28 @@ export const updateApplicationStatus = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Status must be Submitted, Approved, or Rejected.' });
     }
 
-    const application = await Application.findByIdAndUpdate(
-      req.params.id,
-      { status, adminRemark, reviewedAt: new Date() },
-      { new: true }
-    )
+    const existing = await Application.findById(req.params.id).populate('schemeId');
+    if (!existing) return res.status(404).json({ success: false, message: 'Application not found.' });
+
+    if (status === 'Approved') {
+      const docs = await Document.find({ applicationId: existing._id }).select('docKey').lean();
+      if (!hasAllRequiredDocs(existing, docs)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Cannot approve an application until all required documents are uploaded.'
+        });
+      }
+    }
+
+    existing.status = status;
+    existing.adminRemark = adminRemark;
+    existing.reviewedAt = new Date();
+    await existing.save();
+
+    const application = await Application.findById(existing._id)
       .populate('schemeId')
       .populate('studentId', 'name email profile');
 
-    if (!application) return res.status(404).json({ success: false, message: 'Application not found.' });
     res.json({ success: true, application });
   } catch (error) {
     next(error);

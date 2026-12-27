@@ -1,6 +1,16 @@
 import Scheme from '../models/Scheme.js';
 import Application from '../models/Application.js';
+import Document from '../models/Document.js';
 import { calculateMeritScore } from '../services/meritService.js';
+
+const hasAllRequiredDocs = (scheme, uploadedDocs = []) => {
+  const requiredKeys = (scheme?.requiredDocuments || [])
+    .filter((d) => d.required !== false)
+    .map((d) => d.key);
+  if (requiredKeys.length === 0) return true;
+  const uploadedKeys = new Set(uploadedDocs.map((d) => d.docKey));
+  return requiredKeys.every((k) => uploadedKeys.has(k));
+};
 
 export const getMeritList = async (req, res, next) => {
   try {
@@ -18,10 +28,20 @@ export const getMeritList = async (req, res, next) => {
 
     const apps = await Application.find(query)
       .populate('studentId', 'name email')
-      .populate('schemeId', 'name code meritWeights')
+      .populate('schemeId', 'name code meritWeights requiredDocuments')
       .lean();
 
+    const appIds = apps.map((a) => a._id);
+    const docs = await Document.find({ applicationId: { $in: appIds } }).select('applicationId docKey').lean();
+    const docsByApp = {};
+    for (const d of docs) {
+      const k = String(d.applicationId);
+      if (!docsByApp[k]) docsByApp[k] = [];
+      docsByApp[k].push(d);
+    }
+
     const ranked = apps
+      .filter((a) => hasAllRequiredDocs(isAll ? a.schemeId : scheme, docsByApp[String(a._id)] || []))
       .map((a) => {
         const targetScheme = isAll ? a.schemeId : scheme;
         const calc = calculateMeritScore(a.formData || {}, targetScheme || {});
