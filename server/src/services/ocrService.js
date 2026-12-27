@@ -164,7 +164,37 @@ export const runOcrCheck = async (filePath, docKey, declaredData = {}, scheme = 
       (scheme?.requiredDocuments || []).some((d) => d.key === 'caste_certificate' && d.required !== false)
   );
 
-  if (detectedDocType !== 'unknown' && detectedDocType !== docKey) {
+  // If no readable text was found (e.g. blank or image-only PDF), mark failed with low confidence
+  if (rawText.trim().length < 20) {
+    return {
+      ocrStatus: 'failed',
+      confidence: 15,
+      detectedDocType: 'unknown',
+      ocrExtracted: {},
+      mismatches: [
+        {
+          field: 'document_type',
+          declared: docKey,
+          extracted: 'unknown',
+          severity: 'critical',
+          message: `No readable text found. Could not verify this file as a "${docKey.replace(/_/g, ' ')}".`
+        }
+      ]
+    };
+  }
+
+  // Flag unknown/unrelated documents instead of passing them silently
+  if (detectedDocType === 'unknown') {
+    confidence = Math.min(confidence, 25);
+    mismatches.push({
+      field: 'document_type',
+      declared: docKey,
+      extracted: 'unknown',
+      severity: 'critical',
+      message: `Unrecognized document. Could not verify this file as a "${docKey.replace(/_/g, ' ')}".`
+    });
+  } else if (detectedDocType !== docKey) {
+    confidence = Math.min(confidence, 30);
     mismatches.push({
       field: 'document_type',
       declared: docKey,
@@ -175,6 +205,7 @@ export const runOcrCheck = async (filePath, docKey, declaredData = {}, scheme = 
   }
 
   if (extracted.holder_name && declaredData.name && !fuzzyNameMatch(declaredData.name, extracted.holder_name)) {
+    confidence = Math.min(confidence, 45);
     mismatches.push({
       field: 'holder_name',
       declared: declaredData.name,
@@ -185,54 +216,104 @@ export const runOcrCheck = async (filePath, docKey, declaredData = {}, scheme = 
   }
 
   // Check category certificate ONLY when the scheme requires it
-  if (docKey === 'caste_certificate' && requiresCatCert && extracted.category) {
-    const declaredCat = String(declaredData.category || '').toUpperCase();
-    const extractedCat = String(extracted.category).toUpperCase();
-    if (declaredCat && extractedCat !== declaredCat) {
+  if (docKey === 'caste_certificate' && requiresCatCert) {
+    if (extracted.category) {
+      const declaredCat = String(declaredData.category || '').toUpperCase();
+      const extractedCat = String(extracted.category).toUpperCase();
+      if (declaredCat && extractedCat !== declaredCat) {
+        confidence = Math.min(confidence, 40);
+        mismatches.push({
+          field: 'category',
+          declared: declaredData.category,
+          extracted: extracted.category,
+          severity: 'critical',
+          message: `Certificate category (${extracted.category}) does not match declared (${declaredData.category}).`
+        });
+      }
+    } else if (detectedDocType === docKey) {
+      confidence = Math.min(confidence, 65);
       mismatches.push({
         field: 'category',
         declared: declaredData.category,
-        extracted: extracted.category,
-        severity: 'critical',
-        message: `Certificate category (${extracted.category}) does not match declared (${declaredData.category}).`
+        extracted: 'not found',
+        severity: 'warning',
+        message: 'Could not detect category (SC/ST/OBC) in this certificate. Admin will inspect manually.'
       });
     }
   }
 
-  if (docKey === 'income_certificate' && extracted.annual_income !== undefined && declaredData.familyIncome !== undefined) {
-    const dInc = Number(declaredData.familyIncome);
-    if (Math.abs(dInc - extracted.annual_income) > 1000) {
+  if (docKey === 'income_certificate') {
+    if (extracted.annual_income !== undefined && declaredData.familyIncome !== undefined) {
+      const dInc = Number(declaredData.familyIncome);
+      if (Math.abs(dInc - extracted.annual_income) > 1000) {
+        confidence = Math.min(confidence, 40);
+        mismatches.push({
+          field: 'familyIncome',
+          declared: `₹${dInc.toLocaleString('en-IN')}`,
+          extracted: `₹${extracted.annual_income.toLocaleString('en-IN')}`,
+          severity: 'critical',
+          message: `Income mismatch: declared ₹${dInc.toLocaleString('en-IN')} vs document ₹${extracted.annual_income.toLocaleString('en-IN')}.`
+        });
+      }
+    } else if (detectedDocType === docKey) {
+      confidence = Math.min(confidence, 65);
       mismatches.push({
         field: 'familyIncome',
-        declared: `₹${dInc.toLocaleString('en-IN')}`,
-        extracted: `₹${extracted.annual_income.toLocaleString('en-IN')}`,
-        severity: 'critical',
-        message: `Income mismatch: declared ₹${dInc.toLocaleString('en-IN')} vs document ₹${extracted.annual_income.toLocaleString('en-IN')}.`
+        declared: declaredData.familyIncome,
+        extracted: 'not found',
+        severity: 'warning',
+        message: 'Could not extract annual income amount. Admin will inspect manually.'
       });
     }
   }
 
-  if (docKey === 'marksheet' && extracted.percentage !== undefined && declaredData.marksPercent !== undefined) {
-    const dMarks = Number(declaredData.marksPercent);
-    if (Math.abs(dMarks - extracted.percentage) > 2) {
+  if (docKey === 'marksheet') {
+    if (extracted.percentage !== undefined && declaredData.marksPercent !== undefined) {
+      const dMarks = Number(declaredData.marksPercent);
+      if (Math.abs(dMarks - extracted.percentage) > 2) {
+        confidence = Math.min(confidence, 55);
+        mismatches.push({
+          field: 'marksPercent',
+          declared: `${dMarks}%`,
+          extracted: `${extracted.percentage}%`,
+          severity: 'warning',
+          message: `Marks differ: declared ${dMarks}% vs marksheet ${extracted.percentage}%.`
+        });
+      }
+    } else if (detectedDocType === docKey) {
+      confidence = Math.min(confidence, 65);
       mismatches.push({
         field: 'marksPercent',
-        declared: `${dMarks}%`,
-        extracted: `${extracted.percentage}%`,
+        declared: declaredData.marksPercent,
+        extracted: 'not found',
         severity: 'warning',
-        message: `Marks differ: declared ${dMarks}% vs marksheet ${extracted.percentage}%.`
+        message: 'Could not extract percentage/CGPA from this marksheet. Admin will inspect manually.'
       });
     }
   }
 
-  if (docKey === 'disability_certificate' && extracted.disability_percent !== undefined && extracted.disability_percent < 40) {
-    mismatches.push({
-      field: 'disabilityPercent',
-      declared: `${declaredData.disabilityPercent || 40}%`,
-      extracted: `${extracted.disability_percent}%`,
-      severity: 'critical',
-      message: `Disability percentage (${extracted.disability_percent}%) is below the 40% benchmark.`
-    });
+  if (docKey === 'disability_certificate') {
+    if (extracted.disability_percent !== undefined) {
+      if (extracted.disability_percent < 40) {
+        confidence = Math.min(confidence, 40);
+        mismatches.push({
+          field: 'disabilityPercent',
+          declared: `${declaredData.disabilityPercent || 40}%`,
+          extracted: `${extracted.disability_percent}%`,
+          severity: 'critical',
+          message: `Disability percentage (${extracted.disability_percent}%) is below the 40% benchmark.`
+        });
+      }
+    } else if (detectedDocType === docKey) {
+      confidence = Math.min(confidence, 65);
+      mismatches.push({
+        field: 'disabilityPercent',
+        declared: declaredData.disabilityPercent,
+        extracted: 'not found',
+        severity: 'warning',
+        message: 'Could not extract disability percentage. Admin will inspect manually.'
+      });
+    }
   }
 
   return {
