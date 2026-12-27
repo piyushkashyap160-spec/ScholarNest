@@ -307,7 +307,11 @@
     "withdraw": "Withdraw",
     "confirmWithdraw": "Withdraw this application?",
     "ocrOk": "Clean OCR",
-    "ocrIssues": "Mismatch"
+    "ocrIssues": "Mismatch",
+    "reupload": "Re-upload",
+    "reuploading": "Uploading...",
+    "resubmitHint": "Re-upload a corrected document to automatically resubmit your application for review.",
+    "resubmittedMsg": "Document updated — your application has been resubmitted for review."
   },
   "adminReview": {
     "title": "Admin Review Queue",
@@ -331,6 +335,8 @@
     "remarkPh": "Add optional remark for the student...",
     "close": "Close",
     "review": "Review",
+    "finalized": "Finalized",
+    "awaitingResubmit": "Awaiting resubmit",
     "ocrSummary": "OCR Summary",
     "noDocs": "No documents uploaded.",
     "viewFile": "Open File",

@@ -124,9 +124,19 @@ const AdminReview = () => {
                   <td className="p-4 text-xs">{app.documents?.length || 0}</td>
                   <td className="p-4"><StatusBadge status={app.status} /></td>
                   <td className="p-4 text-right">
-                    <button onClick={() => { setSelected(app); setRemark(app.adminRemark || ''); }} className="btn-outline py-1.5 px-3 text-xs">
-                      {t('adminReview.review')}
-                    </button>
+                    {app.status === 'Submitted' ? (
+                      <button onClick={() => { setSelected(app); setRemark(app.adminRemark || ''); }} className="btn-outline py-1.5 px-3 text-xs">
+                        {t('adminReview.review')}
+                      </button>
+                    ) : app.status === 'Approved' ? (
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                        <CheckCircle2 className="w-3.5 h-3.5" /> {t('adminReview.finalized')}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-400">
+                        <Clock className="w-3.5 h-3.5" /> {t('adminReview.awaitingResubmit')}
+                      </span>
+                    )}
                   </td>
                 </tr>
               ))}

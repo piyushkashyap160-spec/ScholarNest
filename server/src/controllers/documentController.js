@@ -64,9 +64,17 @@ export const uploadDocument = async (req, res, next) => {
       });
     }
 
+    let resubmitted = false;
+    if (application.status === 'Rejected') {
+      application.status = 'Submitted';
+      application.reviewedAt = null;
+      await application.save();
+      resubmitted = true;
+    }
+
     const safeDoc = doc.toObject();
     delete safeDoc.fileData;
-    res.status(201).json({ success: true, document: safeDoc });
+    res.status(201).json({ success: true, document: safeDoc, resubmitted });
   } catch (error) {
     next(error);
   }
