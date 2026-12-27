@@ -52,9 +52,6 @@ const Navbar = () => {
           {navItems.map((i) => (
             <NavLink key={i.to} to={i.to} end={i.end} className={linkCls}>{i.label}</NavLink>
           ))}
-          <a href="/#scholarships" className="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-[#0F766E] hover:bg-stone-100 dark:hover:bg-slate-800 transition-colors">
-            {t('nav.scholarships')}
-          </a>
         </nav>
 
         <div className="hidden md:flex items-center gap-2">
@@ -116,7 +113,6 @@ const Navbar = () => {
             {navItems.map((i) => (
               <NavLink key={i.to} to={i.to} end={i.end} className={linkCls} onClick={() => setOpen(false)}>{i.label}</NavLink>
             ))}
-            <a href="/#scholarships" onClick={() => setOpen(false)} className="px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300">{t('nav.scholarships')}</a>
           </div>
           <div className="flex gap-1.5 pt-2 border-t border-stone-100 dark:border-slate-800">
             {languages.map((l) => (

@@ -1,9 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, ClipboardCheck, FileSearch, Filter, Search, Send, Sparkles, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ClipboardCheck, FileSearch, Filter, Search, Send, Sparkles, ShieldCheck } from 'lucide-react';
 import axiosClient from '../api/axiosClient';
 import { useLanguage } from '../context/LanguageContext';
-import { CATEGORIES, EDUCATION_LEVELS, GENDERS, STREAMS } from '../constants/indianStates';
 import SchemeCard from '../components/SchemeCard';
 import { EmptyState, ErrorState, SkeletonCard } from '../components/States';
 import { getSchemeLocalized, optLabel } from '../utils/i18nHelpers';
@@ -16,20 +15,6 @@ const Home = () => {
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('all');
   const [levelFilter, setLevelFilter] = useState('all');
-
-  const [form, setForm] = useState({
-    category: 'General',
-    gender: 'female',
-    stream: 'STEM',
-    educationLevel: 'bachelors',
-    marksPercent: 78,
-    familyIncome: 300000,
-    disability: false,
-    disabilityPercent: 40
-  });
-  const [checking, setChecking] = useState(false);
-  const [matches, setMatches] = useState(null);
-  const [checkError, setCheckError] = useState('');
 
   const loadSchemes = async () => {
     setLoading(true);
@@ -64,31 +49,6 @@ const Home = () => {
     });
   }, [schemes, search, typeFilter, levelFilter, t]);
 
-  const handleQuickCheck = async (e) => {
-    e.preventDefault();
-    setChecking(true);
-    setCheckError('');
-    try {
-      const results = await Promise.all(
-        schemes.map((s) =>
-          axiosClient.post('/eligibility/check', {
-            ...form,
-            schemeId: s._id,
-            age: 21,
-            marksPercent: Number(form.marksPercent),
-            familyIncome: Number(form.familyIncome),
-            disabilityPercent: form.disability ? Number(form.disabilityPercent) : 0
-          }).then((r) => r.data)
-        )
-      );
-      setMatches(results.filter((r) => r.isEligible));
-    } catch {
-      setCheckError(t('quickCheck.error'));
-    } finally {
-      setChecking(false);
-    }
-  };
-
   const types = ['all', 'Merit Scholarship', 'Need-Based Grant', 'Inclusion Scholarship', 'Research Fellowship'];
   const steps = [
     { icon: ClipboardCheck, title: t('howItWorks.s1Title'), body: t('howItWorks.s1Body'), num: '01' },
@@ -99,127 +59,41 @@ const Home = () => {
 
   return (
     <div>
-      {/* HERO + QUICK ELIGIBILITY CHECK */}
+      {/* HERO */}
       <section className="relative overflow-hidden bg-dots border-b border-stone-200/70 dark:border-slate-800">
         <div className="pointer-events-none absolute -top-24 -right-24 w-[28rem] h-[28rem] rounded-full bg-tealbrand-200/40 dark:bg-tealbrand-900/25 blur-3xl animate-float-slow" />
         <div className="pointer-events-none absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-coral-200/35 dark:bg-coral-700/15 blur-3xl animate-float-delayed" />
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-6 space-y-6">
-            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-tealbrand-900/40 border border-tealbrand-200 dark:border-tealbrand-800 text-[#0F766E] dark:text-tealbrand-300 text-xs font-bold shadow-sm">
-              <Sparkles className="w-3.5 h-3.5 text-[#C94A38]" /> {t('hero.eyebrow')}
-            </span>
-            <h1 className="font-heading font-extrabold text-4xl sm:text-5xl lg:text-[3.4rem] leading-[1.08] tracking-tight text-slate-900 dark:text-white">
-              {t('hero.title')}
-            </h1>
-            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
-              {t('hero.subtitle')}
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <a href="#scholarships" className="btn-primary py-3 px-6">{t('hero.ctaPrimary')} <ArrowRight className="w-4 h-4" /></a>
-              <Link to="/eligibility" className="btn-outline py-3 px-6">{t('hero.ctaSecondary')}</Link>
-            </div>
-            <div className="grid grid-cols-3 gap-3 pt-2 max-w-md">
-              <div className="rounded-xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 p-3.5 shadow-sm">
-                <p className="font-heading font-extrabold text-2xl text-[#0F766E]">6</p>
-                <p className="text-[11px] font-medium text-slate-500">{t('hero.statSchemes')}</p>
-              </div>
-              <div className="rounded-xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 p-3.5 shadow-sm">
-                <p className="font-heading font-extrabold text-2xl text-slate-900 dark:text-white">6</p>
-                <p className="text-[11px] font-medium text-slate-500">{t('hero.statCategories')}</p>
-              </div>
-              <div className="rounded-xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-800 p-3.5 shadow-sm">
-                <p className="font-heading font-extrabold text-2xl text-[#C94A38]">3</p>
-                <p className="text-[11px] font-medium text-slate-500">{t('hero.statLanguages')}</p>
-              </div>
-            </div>
+        <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 text-center space-y-7">
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white dark:bg-tealbrand-900/40 border border-tealbrand-200 dark:border-tealbrand-800 text-[#0F766E] dark:text-tealbrand-300 text-xs font-bold shadow-sm">
+            <Sparkles className="w-3.5 h-3.5 text-[#C94A38]" /> {t('hero.eyebrow')}
+          </span>
+          <h1 className="font-heading font-extrabold text-4xl sm:text-5xl lg:text-6xl leading-[1.08] tracking-tight text-slate-900 dark:text-white">
+            {t('hero.title')}
+          </h1>
+          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto">
+            {t('hero.subtitle')}
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3.5 pt-1">
+            <a href="#scholarships" className="btn-primary py-3 px-7 text-sm">
+              {t('hero.ctaPrimary')} <ArrowRight className="w-4 h-4" />
+            </a>
+            <Link to="/eligibility" className="btn-accent py-3 px-7 text-sm">
+              <Sparkles className="w-4 h-4" /> {t('hero.ctaSecondary')}
+            </Link>
           </div>
-
-          <div className="lg:col-span-6">
-            <div className="card-glass">
-              <div className="p-6 sm:p-7">
-              <div className="flex items-start justify-between gap-2 mb-5">
-                <div>
-                  <h2 className="font-heading font-extrabold text-xl text-slate-900 dark:text-white">{t('quickCheck.title')}</h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{t('quickCheck.subtitle')}</p>
-                </div>
-                <span className="badge-coral shrink-0">{t('quickCheck.badge')}</span>
-              </div>
-
-              <form onSubmit={handleQuickCheck} className="space-y-3.5">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="label-sn">{t('quickCheck.category')}</label>
-                    <select className="input-sn" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
-                      {CATEGORIES.map((c) => <option key={c} value={c}>{optLabel('categories', c, t)}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="label-sn">{t('quickCheck.gender')}</label>
-                    <select className="input-sn" value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value })}>
-                      {GENDERS.map((g) => <option key={g.value} value={g.value}>{optLabel('genders', g.value, t)}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="label-sn">{t('quickCheck.stream')}</label>
-                    <select className="input-sn" value={form.stream} onChange={(e) => setForm({ ...form, stream: e.target.value })}>
-                      {STREAMS.map((s) => <option key={s.value} value={s.value}>{optLabel('streams', s.value, t)}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="label-sn">{t('quickCheck.level')}</label>
-                    <select className="input-sn" value={form.educationLevel} onChange={(e) => setForm({ ...form, educationLevel: e.target.value })}>
-                      {EDUCATION_LEVELS.map((l) => <option key={l.value} value={l.value}>{optLabel('levels', l.value, t)}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="label-sn">{t('quickCheck.marks')}</label>
-                    <input type="number" min="0" max="100" step="0.1" className="input-sn" value={form.marksPercent} onChange={(e) => setForm({ ...form, marksPercent: e.target.value })} required />
-                  </div>
-                  <div>
-                    <label className="label-sn">{t('quickCheck.income')}</label>
-                    <input type="number" min="0" step="10000" className="input-sn" value={form.familyIncome} onChange={(e) => setForm({ ...form, familyIncome: e.target.value })} required />
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FAF7F2] dark:bg-slate-800/70 px-3.5 py-2.5 border border-stone-200/70 dark:border-slate-700">
-                  <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-200 cursor-pointer">
-                    <input type="checkbox" className="rounded text-[#0F766E]" checked={form.disability} onChange={(e) => setForm({ ...form, disability: e.target.checked })} />
-                    {t('quickCheck.disability')}
-                  </label>
-                  {form.disability && (
-                    <input type="number" min="0" max="100" className="input-sn py-1 px-2 w-20 text-xs" value={form.disabilityPercent} onChange={(e) => setForm({ ...form, disabilityPercent: e.target.value })} aria-label={t('quickCheck.disabilityPct')} />
-                  )}
-                </div>
-
-                <button type="submit" disabled={checking || loading} className="btn-accent w-full py-3">
-                  {checking ? t('quickCheck.checking') : t('quickCheck.submit')} <ArrowRight className="w-4 h-4" />
-                </button>
-              </form>
-
-              {checkError && <p className="mt-3 text-xs text-coral-700 dark:text-coral-300">{checkError}</p>}
-
-              {matches !== null && (
-                <div className="mt-4 pt-4 border-t border-stone-200 dark:border-slate-800">
-                  <div className="flex items-center justify-between mb-2">
-                    <p className="text-xs font-bold uppercase text-[#0F766E]">{t('quickCheck.matchesFound')} ({matches.length})</p>
-                    <Link to="/eligibility" className="text-xs font-semibold text-slate-500 hover:text-[#0F766E]">{t('quickCheck.fullChecker')}</Link>
-                  </div>
-                  {matches.length === 0 ? (
-                    <p className="text-xs text-slate-500">{t('quickCheck.noMatches')}</p>
-                  ) : (
-                    <div className="flex flex-wrap gap-2">
-                      {matches.map((m) => (
-                        <Link key={m.scheme._id} to={`/scholarships/${m.scheme._id}`} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-tealbrand-50 dark:bg-tealbrand-900/30 border border-tealbrand-200 dark:border-tealbrand-800 text-xs font-semibold text-[#0F766E] dark:text-tealbrand-300">
-                          <CheckCircle2 className="w-3.5 h-3.5" />
-                          {getSchemeLocalized(m.scheme, t).name}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-              </div>
+          <div className="grid grid-cols-3 gap-4 pt-4 max-w-lg mx-auto">
+            <div className="rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-stone-200 dark:border-slate-800 p-4 shadow-sm">
+              <p className="font-heading font-extrabold text-3xl text-[#0F766E]">6</p>
+              <p className="text-xs font-medium text-slate-500 mt-0.5">{t('hero.statSchemes')}</p>
+            </div>
+            <div className="rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-stone-200 dark:border-slate-800 p-4 shadow-sm">
+              <p className="font-heading font-extrabold text-3xl text-slate-900 dark:text-white">6</p>
+              <p className="text-xs font-medium text-slate-500 mt-0.5">{t('hero.statCategories')}</p>
+            </div>
+            <div className="rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-stone-200 dark:border-slate-800 p-4 shadow-sm">
+              <p className="font-heading font-extrabold text-3xl text-[#C94A38]">3</p>
+              <p className="text-xs font-medium text-slate-500 mt-0.5">{t('hero.statLanguages')}</p>
             </div>
           </div>
         </div>
