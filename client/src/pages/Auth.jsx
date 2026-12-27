@@ -12,6 +12,7 @@ import {
   Sparkles,
   UserPlus
 } from 'lucide-react';
+import axiosClient from '../api/axiosClient';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { ALL_INDIAN_STATES_AND_UTS, CATEGORIES, EDUCATION_LEVELS, GENDERS, STREAMS } from '../constants/indianStates';
@@ -42,9 +43,65 @@ const Auth = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpCode, setOtpCode] = useState('');
+  const [otpSending, setOtpSending] = useState(false);
+  const [otpVerifying, setOtpVerifying] = useState(false);
+  const [otpCooldown, setOtpCooldown] = useState(0);
+  const [otpMessage, setOtpMessage] = useState('');
+  const [verificationToken, setVerificationToken] = useState('');
+
   useEffect(() => {
     setError('');
+    setOtpMessage('');
   }, [pathname]);
+
+  useEffect(() => {
+    if (otpCooldown <= 0) return;
+    const timer = setTimeout(() => setOtpCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [otpCooldown]);
+
+  const resetOtp = () => {
+    setOtpSent(false);
+    setOtpCode('');
+    setOtpCooldown(0);
+    setOtpMessage('');
+    setVerificationToken('');
+  };
+
+  const handleSendOtp = async () => {
+    setError('');
+    setOtpMessage('');
+    setOtpSending(true);
+    try {
+      await axiosClient.post('/auth/send-otp', { email: regForm.email.trim(), lang });
+      setOtpSent(true);
+      setOtpCooldown(45);
+      setOtpMessage(t('auth.otpSent'));
+    } catch (err) {
+      setError(err.response?.data?.message || t('auth.otpSendError'));
+    } finally {
+      setOtpSending(false);
+    }
+  };
+
+  const handleVerifyOtp = async () => {
+    setError('');
+    setOtpMessage('');
+    setOtpVerifying(true);
+    try {
+      const res = await axiosClient.post('/auth/verify-otp', {
+        email: regForm.email.trim(),
+        otp: otpCode.trim()
+      });
+      setVerificationToken(res.data.verificationToken);
+    } catch (err) {
+      setError(err.response?.data?.message || t('auth.otpVerifyError'));
+    } finally {
+      setOtpVerifying(false);
+    }
+  };
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -63,12 +120,17 @@ const Auth = () => {
   const handleRegister = async (e) => {
     e.preventDefault();
     setError('');
+    if (!verificationToken) {
+      setError(t('auth.otpRequired'));
+      return;
+    }
     setLoading(true);
     try {
       await register({
         name: regForm.name,
         email: regForm.email,
         password: regForm.password,
+        verificationToken,
         preferredLanguage: regForm.preferredLanguage,
         profile: {
           gender: regForm.gender,
@@ -213,8 +275,71 @@ const Auth = () => {
             ) : (
               <form onSubmit={handleRegister} className="space-y-3.5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div><label className="label-sn">{t('auth.name')}</label><input className="input-sn" required placeholder={t('auth.namePh')} value={regForm.name} onChange={(e) => setRegForm({ ...regForm, name: e.target.value })} /></div>
-                  <div><label className="label-sn">{t('auth.email')}</label><input type="email" className="input-sn" required placeholder={t('auth.emailPh')} value={regForm.email} onChange={(e) => setRegForm({ ...regForm, email: e.target.value })} /></div>
+                  <div className="sm:col-span-2"><label className="label-sn">{t('auth.name')}</label><input className="input-sn" required placeholder={t('auth.namePh')} value={regForm.name} onChange={(e) => setRegForm({ ...regForm, name: e.target.value })} /></div>
+                  <div className="sm:col-span-2">
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="label-sn mb-0">{t('auth.email')}</label>
+                      {verificationToken && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+                          <CheckCircle2 className="w-3.5 h-3.5" /> {t('auth.otpVerified')}
+                          <button type="button" onClick={resetOtp} className="ml-1.5 underline text-slate-500 hover:text-[#0F766E] font-medium">
+                            {t('auth.otpChangeEmail')}
+                          </button>
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex gap-2">
+                      <input
+                        type="email"
+                        className="input-sn flex-1"
+                        required
+                        readOnly={Boolean(verificationToken)}
+                        placeholder={t('auth.emailPh')}
+                        value={regForm.email}
+                        onChange={(e) => {
+                          setRegForm({ ...regForm, email: e.target.value });
+                          if (otpSent || verificationToken) resetOtp();
+                        }}
+                      />
+                      {!verificationToken && (
+                        <button
+                          type="button"
+                          onClick={handleSendOtp}
+                          disabled={otpSending || otpCooldown > 0 || !regForm.email.trim()}
+                          className="btn-outline h-[42px] px-3.5 text-xs shrink-0 whitespace-nowrap"
+                        >
+                          {otpSending ? t('auth.sendingOtp') : otpCooldown > 0 ? `${t('auth.resendIn')} ${otpCooldown}s` : t('auth.sendOtp')}
+                        </button>
+                      )}
+                    </div>
+                    {otpMessage && !verificationToken && (
+                      <p className="mt-1.5 text-[11px] text-[#0F766E] dark:text-tealbrand-300">{otpMessage}</p>
+                    )}
+                  </div>
+                  {otpSent && !verificationToken && (
+                    <div className="sm:col-span-2 rounded-xl bg-tealbrand-50/60 dark:bg-tealbrand-900/20 border border-tealbrand-200 dark:border-tealbrand-800 p-3">
+                      <label className="label-sn">{t('auth.otpLabel')}</label>
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={6}
+                          className="input-sn flex-1 font-mono tracking-[0.35em] text-center font-bold"
+                          placeholder={t('auth.otpPh')}
+                          value={otpCode}
+                          onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                        />
+                        <button
+                          type="button"
+                          onClick={handleVerifyOtp}
+                          disabled={otpVerifying || otpCode.length !== 6}
+                          className="btn-primary h-[42px] px-4 text-xs shrink-0"
+                        >
+                          {otpVerifying ? t('auth.verifyingOtp') : t('auth.verifyOtp')}
+                        </button>
+                      </div>
+                    </div>
+                  )}
                   <div><label className="label-sn">{t('auth.password')}</label><input type="password" minLength={6} className="input-sn" required placeholder={t('auth.passwordPh')} value={regForm.password} onChange={(e) => setRegForm({ ...regForm, password: e.target.value })} /></div>
                   <div>
                     <label className="label-sn">{t('auth.language')}</label>
@@ -240,7 +365,7 @@ const Auth = () => {
                   </label>
                   {regForm.disability && <input type="number" min="0" max="100" className="input-sn w-20 h-8 text-xs" value={regForm.disabilityPercent} onChange={(e) => setRegForm({ ...regForm, disabilityPercent: e.target.value })} />}
                 </div>
-                <button type="submit" disabled={loading} className="btn-accent w-full py-3">
+                <button type="submit" disabled={loading || !verificationToken} className="btn-accent w-full py-3">
                   <UserPlus className="w-4 h-4" /> {loading ? t('auth.submitting') : t('auth.registerBtn')}
                 </button>
               </form>

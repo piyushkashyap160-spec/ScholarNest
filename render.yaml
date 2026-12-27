@@ -20,3 +20,9 @@ services:
         value: 7d
       - key: CLIENT_URL
         sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: SENDER_EMAIL
+        sync: false
+      - key: SENDER_NAME
+        value: ScholarNest
