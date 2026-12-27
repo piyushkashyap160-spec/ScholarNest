@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
@@ -27,7 +27,7 @@ const DEMOS = [
 
 const Auth = () => {
   const { pathname } = useLocation();
-  const [tab, setTab] = useState(pathname === '/register' ? 'register' : 'login');
+  const tab = pathname === '/register' ? 'register' : 'login';
   const { login, register } = useAuth();
   const { t, lang } = useLanguage();
   const navigate = useNavigate();
@@ -41,6 +41,10 @@ const Auth = () => {
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setError('');
+  }, [pathname]);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -169,7 +173,7 @@ const Auth = () => {
               <div className="flex rounded-xl bg-[#FAF7F2] dark:bg-slate-800 p-1 border border-stone-200 dark:border-slate-700">
                 <button
                   type="button"
-                  onClick={() => { setTab('login'); setError(''); }}
+                  onClick={() => navigate('/login')}
                   className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
                     tab === 'login' ? 'bg-[#0F766E] text-white shadow-sm' : 'text-slate-600 dark:text-slate-300'
                   }`}
@@ -178,7 +182,7 @@ const Auth = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => { setTab('register'); setError(''); }}
+                  onClick={() => navigate('/register')}
                   className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
                     tab === 'register' ? 'bg-[#0F766E] text-white shadow-sm' : 'text-slate-600 dark:text-slate-300'
                   }`}
