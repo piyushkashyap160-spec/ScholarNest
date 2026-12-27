@@ -12,6 +12,7 @@ const applicationSchema = new mongoose.Schema(
       age: Number,
       educationLevel: String,
       stream: String,
+      customStream: String,
       course: String,
       university: String,
       marksPercent: Number,

@@ -52,6 +52,7 @@ const userSchema = new mongoose.Schema(
           enum: ['STEM', 'Medical', 'Commerce', 'Arts', 'Law', 'Management', 'Other'],
           default: 'STEM'
         },
+        customStream: { type: String, default: '', trim: true },
         course: { type: String, default: '' },
         university: { type: String, default: '' },
         marksPercent: { type: Number, default: 0 }

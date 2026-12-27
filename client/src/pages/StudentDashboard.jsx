@@ -27,6 +27,7 @@ const StudentDashboard = () => {
     familyIncome: user?.profile?.familyIncome || 0,
     level: user?.profile?.education?.level || 'bachelors',
     stream: user?.profile?.education?.stream || 'STEM',
+    customStream: user?.profile?.education?.customStream || '',
     course: user?.profile?.education?.course || '',
     university: user?.profile?.education?.university || '',
     marksPercent: user?.profile?.education?.marksPercent || 0
@@ -75,6 +76,7 @@ const StudentDashboard = () => {
           education: {
             level: profileForm.level,
             stream: profileForm.stream,
+            customStream: profileForm.stream === 'Other' ? profileForm.customStream.trim() : '',
             course: profileForm.course,
             university: profileForm.university,
             marksPercent: Number(profileForm.marksPercent)
@@ -84,8 +86,8 @@ const StudentDashboard = () => {
       setLang(profileForm.preferredLanguage);
       setSavedMsg(t('student.savedMsg'));
       loadData();
-    } catch {
-      setSaveErr(t('student.saveError'));
+    } catch (err) {
+      setSaveErr(err.response?.data?.message || t('student.saveError'));
     } finally {
       setSaving(false);
     }
@@ -157,7 +159,10 @@ const StudentDashboard = () => {
           <div><label className="label-sn">{t('auth.language')}</label><select className="input-sn" value={profileForm.preferredLanguage} onChange={(e) => setProfileForm({ ...profileForm, preferredLanguage: e.target.value })}><option value="en">English</option><option value="hi">हिन्दी</option><option value="kn">ಕನ್ನಡ</option></select></div>
           <div><label className="label-sn">{t('quickCheck.category')}</label><select className="input-sn" value={profileForm.category} onChange={(e) => setProfileForm({ ...profileForm, category: e.target.value })}>{CATEGORIES.map((c) => <option key={c} value={c}>{optLabel('categories', c, t)}</option>)}</select></div>
           <div><label className="label-sn">{t('quickCheck.gender')}</label><select className="input-sn" value={profileForm.gender} onChange={(e) => setProfileForm({ ...profileForm, gender: e.target.value })}>{GENDERS.map((g) => <option key={g.value} value={g.value}>{optLabel('genders', g.value, t)}</option>)}</select></div>
-          <div><label className="label-sn">{t('quickCheck.stream')}</label><select className="input-sn" value={profileForm.stream} onChange={(e) => setProfileForm({ ...profileForm, stream: e.target.value })}>{STREAMS.map((s) => <option key={s.value} value={s.value}>{optLabel('streams', s.value, t)}</option>)}</select></div>
+          <div><label className="label-sn">{t('quickCheck.stream')}</label><select className="input-sn" value={profileForm.stream} onChange={(e) => setProfileForm({ ...profileForm, stream: e.target.value, customStream: e.target.value === 'Other' ? profileForm.customStream : '' })}>{STREAMS.map((s) => <option key={s.value} value={s.value}>{optLabel('streams', s.value, t)}</option>)}</select></div>
+          {profileForm.stream === 'Other' && (
+            <div><label className="label-sn">{t('quickCheck.specifyStream')} *</label><input className="input-sn" required minLength={2} placeholder={t('quickCheck.specifyStreamPh')} value={profileForm.customStream} onChange={(e) => setProfileForm({ ...profileForm, customStream: e.target.value })} /></div>
+          )}
           <div><label className="label-sn">{t('quickCheck.level')}</label><select className="input-sn" value={profileForm.level} onChange={(e) => setProfileForm({ ...profileForm, level: e.target.value })}>{EDUCATION_LEVELS.map((l) => <option key={l.value} value={l.value}>{optLabel('levels', l.value, t)}</option>)}</select></div>
           <div><label className="label-sn">{t('student.course')}</label><input className="input-sn" value={profileForm.course} onChange={(e) => setProfileForm({ ...profileForm, course: e.target.value })} /></div>
           <div><label className="label-sn">{t('student.university')}</label><input className="input-sn" value={profileForm.university} onChange={(e) => setProfileForm({ ...profileForm, university: e.target.value })} /></div>

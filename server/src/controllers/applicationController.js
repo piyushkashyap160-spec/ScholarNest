@@ -25,13 +25,22 @@ export const createApplication = async (req, res, next) => {
       });
     }
 
+    const stream = formData.stream || req.user.profile?.education?.stream || 'STEM';
+    const customStream = stream === 'Other'
+      ? String(formData.customStream ?? req.user.profile?.education?.customStream ?? '').trim()
+      : '';
+    if (stream === 'Other' && !customStream) {
+      return res.status(400).json({ success: false, message: 'Please specify your academic stream.' });
+    }
+
     const snapshot = {
       category: formData.category || req.user.profile?.category || 'General',
       gender: formData.gender || req.user.profile?.gender || 'female',
       state: formData.state || req.user.profile?.state || 'Karnataka',
       age: Number(formData.age || req.user.profile?.age || 20),
       educationLevel: formData.educationLevel || req.user.profile?.education?.level || 'bachelors',
-      stream: formData.stream || req.user.profile?.education?.stream || 'STEM',
+      stream,
+      customStream,
       course: formData.course || req.user.profile?.education?.course || '',
       university: formData.university || req.user.profile?.education?.university || '',
       marksPercent: Number(formData.marksPercent ?? req.user.profile?.education?.marksPercent ?? 0),

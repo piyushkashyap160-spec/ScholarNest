@@ -19,6 +19,7 @@ const Eligibility = () => {
     category: 'General',
     gender: 'female',
     stream: 'STEM',
+    customStream: '',
     educationLevel: 'bachelors',
     marksPercent: 80,
     familyIncome: 300000,
@@ -110,10 +111,16 @@ const Eligibility = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="label-sn">{t('quickCheck.stream')}</label>
-            <select className="input-sn" value={form.stream} onChange={(e) => setForm({ ...form, stream: e.target.value })}>
+            <select className="input-sn" value={form.stream} onChange={(e) => setForm({ ...form, stream: e.target.value, customStream: e.target.value === 'Other' ? form.customStream : '' })}>
               {STREAMS.map((s) => <option key={s.value} value={s.value}>{optLabel('streams', s.value, t)}</option>)}
             </select>
           </div>
+          {form.stream === 'Other' && (
+            <div>
+              <label className="label-sn">{t('quickCheck.specifyStream')} *</label>
+              <input className="input-sn" required minLength={2} placeholder={t('quickCheck.specifyStreamPh')} value={form.customStream} onChange={(e) => setForm({ ...form, customStream: e.target.value })} />
+            </div>
+          )}
           <div>
             <label className="label-sn">{t('quickCheck.level')}</label>
             <select className="input-sn" value={form.educationLevel} onChange={(e) => setForm({ ...form, educationLevel: e.target.value })}>

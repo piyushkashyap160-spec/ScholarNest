@@ -26,6 +26,7 @@ const Apply = () => {
     age: user?.profile?.age || 20,
     educationLevel: user?.profile?.education?.level || 'bachelors',
     stream: user?.profile?.education?.stream || 'STEM',
+    customStream: user?.profile?.education?.customStream || '',
     course: user?.profile?.education?.course || '',
     university: user?.profile?.education?.university || '',
     marksPercent: user?.profile?.education?.marksPercent || 75,
@@ -57,6 +58,7 @@ const Apply = () => {
         schemeId,
         formData: {
           ...form,
+          customStream: form.stream === 'Other' ? form.customStream.trim() : '',
           age: Number(form.age),
           marksPercent: Number(form.marksPercent),
           familyIncome: Number(form.familyIncome),
@@ -115,7 +117,10 @@ const Apply = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div><label className="label-sn">{t('quickCheck.category')}</label><select className="input-sn" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>{CATEGORIES.map((c) => <option key={c} value={c}>{optLabel('categories', c, t)}</option>)}</select></div>
             <div><label className="label-sn">{t('quickCheck.gender')}</label><select className="input-sn" value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value })}>{GENDERS.map((g) => <option key={g.value} value={g.value}>{optLabel('genders', g.value, t)}</option>)}</select></div>
-            <div><label className="label-sn">{t('quickCheck.stream')}</label><select className="input-sn" value={form.stream} onChange={(e) => setForm({ ...form, stream: e.target.value })}>{STREAMS.map((s) => <option key={s.value} value={s.value}>{optLabel('streams', s.value, t)}</option>)}</select></div>
+            <div><label className="label-sn">{t('quickCheck.stream')}</label><select className="input-sn" value={form.stream} onChange={(e) => setForm({ ...form, stream: e.target.value, customStream: e.target.value === 'Other' ? form.customStream : '' })}>{STREAMS.map((s) => <option key={s.value} value={s.value}>{optLabel('streams', s.value, t)}</option>)}</select></div>
+            {form.stream === 'Other' && (
+              <div><label className="label-sn">{t('quickCheck.specifyStream')} *</label><input className="input-sn" required minLength={2} placeholder={t('quickCheck.specifyStreamPh')} value={form.customStream} onChange={(e) => setForm({ ...form, customStream: e.target.value })} /></div>
+            )}
             <div><label className="label-sn">{t('quickCheck.level')}</label><select className="input-sn" value={form.educationLevel} onChange={(e) => setForm({ ...form, educationLevel: e.target.value })}>{EDUCATION_LEVELS.map((l) => <option key={l.value} value={l.value}>{optLabel('levels', l.value, t)}</option>)}</select></div>
             <div><label className="label-sn">{t('student.marks')}</label><input type="number" min="0" max="100" step="0.1" required className="input-sn" value={form.marksPercent} onChange={(e) => setForm({ ...form, marksPercent: e.target.value })} /></div>
             <div><label className="label-sn">{t('student.income')}</label><input type="number" min="0" step="1000" required className="input-sn" value={form.familyIncome} onChange={(e) => setForm({ ...form, familyIncome: e.target.value })} /></div>

@@ -27,6 +27,12 @@ export const register = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'An account with this email already exists.' });
     }
 
+    const stream = profile.education?.stream || 'STEM';
+    const customStream = stream === 'Other' ? String(profile.education?.customStream || '').trim() : '';
+    if (stream === 'Other' && !customStream) {
+      return res.status(400).json({ success: false, message: 'Please specify your academic stream.' });
+    }
+
     const user = await User.create({
       name: name.trim(),
       email: email.toLowerCase().trim(),
@@ -43,7 +49,8 @@ export const register = async (req, res, next) => {
         familyIncome: Number(profile.familyIncome || 0),
         education: {
           level: profile.education?.level || 'bachelors',
-          stream: profile.education?.stream || 'STEM',
+          stream,
+          customStream,
           course: profile.education?.course || '',
           university: profile.education?.university || '',
           marksPercent: Number(profile.education?.marksPercent || 0)
@@ -99,13 +106,22 @@ export const updateProfile = async (req, res, next) => {
     }
     if (profile) {
       const current = user.profile?.toObject ? user.profile.toObject() : {};
+      const nextEdu = {
+        ...(current.education || {}),
+        ...(profile.education || {})
+      };
+      if (nextEdu.stream === 'Other') {
+        nextEdu.customStream = String(nextEdu.customStream || '').trim();
+        if (!nextEdu.customStream) {
+          return res.status(400).json({ success: false, message: 'Please specify your academic stream.' });
+        }
+      } else {
+        nextEdu.customStream = '';
+      }
       user.profile = {
         ...current,
         ...profile,
-        education: {
-          ...(current.education || {}),
-          ...(profile.education || {})
-        }
+        education: nextEdu
       };
     }
 

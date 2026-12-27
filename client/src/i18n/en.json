@@ -38,6 +38,8 @@
     "category": "Category",
     "gender": "Gender",
     "stream": "Academic Stream",
+    "specifyStream": "Specify Stream",
+    "specifyStreamPh": "e.g. Architecture, Agriculture, Design",
     "level": "Education Level",
     "marks": "Marks (%)",
     "income": "Annual Family Income (₹)",

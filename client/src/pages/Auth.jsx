@@ -36,7 +36,7 @@ const Auth = () => {
   const [regForm, setRegForm] = useState({
     name: '', email: '', password: '', preferredLanguage: lang || 'en',
     category: 'General', gender: 'female', state: 'Karnataka', age: 20,
-    educationLevel: 'bachelors', stream: 'STEM', marksPercent: 75, familyIncome: 300000,
+    educationLevel: 'bachelors', stream: 'STEM', customStream: '', marksPercent: 75, familyIncome: 300000,
     disability: false, disabilityPercent: 40
   });
   const [error, setError] = useState('');
@@ -81,6 +81,7 @@ const Auth = () => {
           education: {
             level: regForm.educationLevel,
             stream: regForm.stream,
+            customStream: regForm.stream === 'Other' ? regForm.customStream.trim() : '',
             marksPercent: Number(regForm.marksPercent)
           }
         }
@@ -223,7 +224,10 @@ const Auth = () => {
                   </div>
                   <div><label className="label-sn">{t('quickCheck.category')}</label><select className="input-sn" value={regForm.category} onChange={(e) => setRegForm({ ...regForm, category: e.target.value })}>{CATEGORIES.map((c) => <option key={c} value={c}>{optLabel('categories', c, t)}</option>)}</select></div>
                   <div><label className="label-sn">{t('quickCheck.gender')}</label><select className="input-sn" value={regForm.gender} onChange={(e) => setRegForm({ ...regForm, gender: e.target.value })}>{GENDERS.map((g) => <option key={g.value} value={g.value}>{optLabel('genders', g.value, t)}</option>)}</select></div>
-                  <div><label className="label-sn">{t('quickCheck.stream')}</label><select className="input-sn" value={regForm.stream} onChange={(e) => setRegForm({ ...regForm, stream: e.target.value })}>{STREAMS.map((s) => <option key={s.value} value={s.value}>{optLabel('streams', s.value, t)}</option>)}</select></div>
+                  <div><label className="label-sn">{t('quickCheck.stream')}</label><select className="input-sn" value={regForm.stream} onChange={(e) => setRegForm({ ...regForm, stream: e.target.value, customStream: e.target.value === 'Other' ? regForm.customStream : '' })}>{STREAMS.map((s) => <option key={s.value} value={s.value}>{optLabel('streams', s.value, t)}</option>)}</select></div>
+                  {regForm.stream === 'Other' && (
+                    <div><label className="label-sn">{t('quickCheck.specifyStream')} *</label><input className="input-sn" required minLength={2} placeholder={t('quickCheck.specifyStreamPh')} value={regForm.customStream} onChange={(e) => setRegForm({ ...regForm, customStream: e.target.value })} /></div>
+                  )}
                   <div><label className="label-sn">{t('quickCheck.level')}</label><select className="input-sn" value={regForm.educationLevel} onChange={(e) => setRegForm({ ...regForm, educationLevel: e.target.value })}>{EDUCATION_LEVELS.map((l) => <option key={l.value} value={l.value}>{optLabel('levels', l.value, t)}</option>)}</select></div>
                   <div><label className="label-sn">{t('quickCheck.marks')}</label><input type="number" min="0" max="100" step="0.1" className="input-sn" value={regForm.marksPercent} onChange={(e) => setRegForm({ ...regForm, marksPercent: e.target.value })} /></div>
                   <div><label className="label-sn">{t('quickCheck.income')}</label><input type="number" min="0" step="1000" className="input-sn" value={regForm.familyIncome} onChange={(e) => setRegForm({ ...regForm, familyIncome: e.target.value })} /></div>
@@ -254,7 +258,7 @@ const Auth = () => {
                 <button
                   key={d.email}
                   type="button"
-                  onClick={() => { setTab('login'); setLoginForm({ email: d.email, password: d.pass }); setError(''); }}
+                  onClick={() => { navigate('/login'); setLoginForm({ email: d.email, password: d.pass }); setError(''); }}
                   className="text-left flex items-center gap-2.5 p-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-[#FAF7F2] dark:bg-slate-800/60 hover:border-[#0F766E] hover:bg-tealbrand-50/40 dark:hover:bg-tealbrand-900/20 transition-colors"
                 >
                   <div className={`w-8 h-8 rounded-lg ${d.color} flex items-center justify-center text-[11px] font-bold text-white shrink-0`}>
