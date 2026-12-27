@@ -255,6 +255,8 @@
     "viewApps": "My Applications",
     "profileTitle": "My Academic Profile",
     "saveProfile": "Save Profile",
+    "editProfile": "Edit Profile",
+    "cancel": "Cancel",
     "saving": "Saving...",
     "savedMsg": "Profile saved successfully.",
     "saveError": "Could not update profile.",
