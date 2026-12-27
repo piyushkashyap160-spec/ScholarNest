@@ -19,7 +19,6 @@ import { ALL_INDIAN_STATES_AND_UTS, CATEGORIES, EDUCATION_LEVELS, GENDERS, STREA
 import { optLabel } from '../utils/i18nHelpers';
 
 const DEMOS = [
-  { key: 'Admin', initials: 'AD', color: 'bg-[#0F766E]', email: 'admin@example.com', pass: 'Admin@123' },
   { key: 'Ananya', initials: 'AS', color: 'bg-[#C94A38]', email: 'ananya.sharma@example.com', pass: 'Student@123' },
   { key: 'Priya', initials: 'PN', color: 'bg-sky-700', email: 'priya.nair@example.com', pass: 'Student@123' },
   { key: 'Arjun', initials: 'AK', color: 'bg-indigo-700', email: 'arjun.kulkarni@example.com', pass: 'Student@123' },

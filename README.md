@@ -158,7 +158,6 @@ Existing seeded demo accounts log in directly without registration OTP:
 
 | Role | Email | Password | Highlights |
 | :--- | :--- | :--- | :--- |
-| **Admin** | `admin@example.com` | `Admin@123` | Review queue, Approve/Reject, Scholarships & Rules form, Merit List |
 | **Student** | `ananya.sharma@example.com` | `Student@123` | General, STEM, Approved `WSTEM01` application |
 | **Student** | `priya.nair@example.com` | `Student@123` | OBC, Category certificate OCR demo |
 | **Student** | `arjun.kulkarni@example.com` | `Student@123` | Disability 55%, Kannada preferred language |
