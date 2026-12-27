@@ -58,7 +58,7 @@ const MeritList = () => {
           <table className="w-full text-sm">
             <thead className="bg-[#FAF7F2] dark:bg-slate-800/70 text-left text-xs uppercase text-slate-500">
               <tr>
-                <th className="p-4">{t('merit.rank')}</th>
+                {schemeId !== 'all' && <th className="p-4">{t('merit.rank')}</th>}
                 <th className="p-4">{t('merit.student')}</th>
                 {schemeId === 'all' && <th className="p-4">{t('merit.scheme')}</th>}
                 <th className="p-4">{t('merit.category')}</th>
@@ -80,16 +80,18 @@ const MeritList = () => {
                     ? 'bg-coral-100 text-coral-700 border-coral-300'
                     : '';
                 return (
-                <tr key={row._id} className={row.rank <= 3 ? 'bg-tealbrand-50/25 dark:bg-tealbrand-900/10' : 'hover:bg-stone-50/60 dark:hover:bg-slate-800/40'}>
-                  <td className="p-4">
-                    {row.rank <= 3 ? (
-                      <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold border ${medalColor}`}>
-                        <Medal className="w-3.5 h-3.5" /> #{row.rank}
-                      </span>
-                    ) : (
-                      <span className="font-heading font-extrabold text-[#0F766E]">#{row.rank}</span>
-                    )}
-                  </td>
+                <tr key={row._id} className={schemeId !== 'all' && row.rank <= 3 ? 'bg-tealbrand-50/25 dark:bg-tealbrand-900/10' : 'hover:bg-stone-50/60 dark:hover:bg-slate-800/40'}>
+                  {schemeId !== 'all' && (
+                    <td className="p-4">
+                      {row.rank <= 3 ? (
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold border ${medalColor}`}>
+                          <Medal className="w-3.5 h-3.5" /> #{row.rank}
+                        </span>
+                      ) : (
+                        <span className="font-heading font-extrabold text-[#0F766E]">#{row.rank}</span>
+                      )}
+                    </td>
+                  )}
                   <td className="p-4"><p className="font-semibold text-slate-900 dark:text-white">{row.studentName}</p><p className="font-mono text-[11px] text-slate-400">{row.applicationNo}</p></td>
                   {schemeId === 'all' && (
                     <td className="p-4 text-xs">
