@@ -155,40 +155,17 @@ const Auth = () => {
         {/* RIGHT: Form + Compact Demo Logins Grid (shows FIRST on mobile!) */}
         <div className="order-1 lg:order-2 lg:col-span-7 p-7 sm:p-8 flex flex-col justify-between gap-6">
           <div>
-            <div className="flex items-center justify-between flex-wrap gap-3 mb-6">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#0F766E] flex items-center justify-center shadow-sm shrink-0">
-                  <GraduationCap className="w-5 h-5 text-white" />
-                </div>
-                <div>
-                  <h1 className="font-heading font-extrabold text-xl text-slate-900 dark:text-white leading-tight">
-                    {tab === 'login' ? t('auth.loginTitle') : t('auth.registerTitle')}
-                  </h1>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {tab === 'login' ? t('auth.loginSub') : t('auth.registerSub')}
-                  </p>
-                </div>
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 rounded-xl bg-[#0F766E] flex items-center justify-center shadow-sm shrink-0">
+                <GraduationCap className="w-5 h-5 text-white" />
               </div>
-
-              <div className="flex rounded-xl bg-[#FAF7F2] dark:bg-slate-800 p-1 border border-stone-200 dark:border-slate-700">
-                <button
-                  type="button"
-                  onClick={() => navigate('/login')}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                    tab === 'login' ? 'bg-[#0F766E] text-white shadow-sm' : 'text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  {t('auth.loginTab')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate('/register')}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                    tab === 'register' ? 'bg-[#0F766E] text-white shadow-sm' : 'text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  {t('auth.registerTab')}
-                </button>
+              <div>
+                <h1 className="font-heading font-extrabold text-xl text-slate-900 dark:text-white leading-tight">
+                  {tab === 'login' ? t('auth.loginTitle') : t('auth.registerTitle')}
+                </h1>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {tab === 'login' ? t('auth.loginSub') : t('auth.registerSub')}
+                </p>
               </div>
             </div>
 
