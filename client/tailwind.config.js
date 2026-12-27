@@ -30,6 +30,7 @@ export default {
         }
       },
       fontFamily: {
+        display: ['Fraunces', '"Noto Serif Devanagari"', '"Noto Serif Kannada"', 'Georgia', 'serif'],
         heading: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
       },

@@ -68,7 +68,7 @@ const Home = () => {
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white dark:bg-tealbrand-900/40 border border-tealbrand-200 dark:border-tealbrand-800 text-[#0F766E] dark:text-tealbrand-300 text-xs font-bold shadow-sm">
             <Sparkles className="w-3.5 h-3.5 text-[#C94A38]" /> {t('hero.eyebrow')}
           </span>
-          <h1 className="font-heading font-extrabold text-4xl sm:text-5xl lg:text-6xl leading-[1.08] tracking-tight text-slate-900 dark:text-white">
+          <h1 className="font-display font-bold text-4xl sm:text-5xl lg:text-[4.25rem] leading-[1.06] tracking-[-0.025em] text-slate-900 dark:text-white">
             {t('hero.title')}
           </h1>
           <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl mx-auto">

@@ -14,8 +14,7 @@ const Navbar = () => {
 
   const homeTarget = user?.role === 'admin' ? '/admin' : '/student';
   const navItems = [
-    { to: '/', label: t('nav.home'), end: true },
-    { to: '/eligibility', label: t('nav.eligibility') }
+    { to: '/', label: t('nav.home'), end: true }
   ];
 
   const handleLogout = () => {
@@ -47,12 +46,6 @@ const Navbar = () => {
             </span>
           </div>
         </Link>
-
-        <nav className="hidden md:flex items-center gap-1">
-          {navItems.map((i) => (
-            <NavLink key={i.to} to={i.to} end={i.end} className={linkCls}>{i.label}</NavLink>
-          ))}
-        </nav>
 
         <div className="hidden md:flex items-center gap-2">
           <div className="flex items-center rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-0.5">
