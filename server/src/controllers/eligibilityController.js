@@ -64,18 +64,46 @@ export const checkEligibility = async (req, res, next) => {
 export const recommendScholarships = async (req, res, next) => {
   try {
     const profile = req.body && Object.keys(req.body).length > 0 ? req.body : req.user?.profile || {};
-    const ml = await recommendWithML(profile);
+    const context = {
+      category: profile.category || 'General',
+      gender: String(profile.gender || 'female').toLowerCase(),
+      stream: profile.stream || profile.education?.stream || 'STEM',
+      educationLevel: String(profile.educationLevel || profile.education?.level || 'bachelors').toLowerCase(),
+      marksPercent: Number(profile.marksPercent ?? profile.education?.marksPercent ?? 0),
+      familyIncome: Number(profile.familyIncome ?? 0),
+      age: Number(profile.age ?? 20),
+      disability: Boolean(profile.disability),
+      disabilityPercent: Boolean(profile.disability) ? Number(profile.disabilityPercent || 40) : 0
+    };
+
+    const ml = await recommendWithML(context);
     const schemes = await Scheme.find({ isActive: true });
     const byCode = Object.fromEntries(schemes.map((s) => [s.code, s]));
 
-    const ranked = (ml.top_recommendations || [])
+    // Always verify every recommendation against actual deterministic eligibility rules
+    const eligibleCodes = new Set(
+      schemes.filter((s) => evaluateSchemeRules(s, context).passed).map((s) => s.code)
+    );
+
+    let ranked = (ml.top_recommendations || [])
       .map((item) => ({
         scheme: byCode[item.code] || null,
         probability: item.probability
       }))
-      .filter((r) => r.scheme);
+      .filter((r) => r.scheme && eligibleCodes.has(r.scheme.code));
 
-    const primary = byCode[ml.recommended_code] || ranked[0]?.scheme || schemes[0] || null;
+    // If ML suggested only ineligible schemes, surface actual eligible schemes cleanly instead
+    if (ranked.length === 0 && eligibleCodes.size > 0) {
+      ranked = schemes
+        .filter((s) => eligibleCodes.has(s.code))
+        .slice(0, 3)
+        .map((s) => ({ scheme: s, probability: 0.75 }));
+    }
+
+    const primary =
+      ml.recommended_code && eligibleCodes.has(ml.recommended_code)
+        ? byCode[ml.recommended_code]
+        : ranked[0]?.scheme || null;
 
     res.json({
       success: true,

@@ -30,7 +30,7 @@ const Auth = () => {
   const { pathname } = useLocation();
   const tab = pathname === '/register' ? 'register' : 'login';
   const { login, register } = useAuth();
-  const { t, lang } = useLanguage();
+  const { t, lang, setLang } = useLanguage();
   const navigate = useNavigate();
 
   const [loginForm, setLoginForm] = useState({ email: '', password: '' });
@@ -109,6 +109,7 @@ const Auth = () => {
     setLoading(true);
     try {
       const res = await login(loginForm.email, loginForm.password);
+      if (res.user?.preferredLanguage) setLang(res.user.preferredLanguage);
       navigate(res.user.role === 'admin' ? '/admin' : '/student');
     } catch (err) {
       setError(err.response?.data?.message || t('auth.loginError'));
@@ -372,34 +373,36 @@ const Auth = () => {
             )}
           </div>
 
-          {/* Balanced Demo Logins directly under form */}
-          <div className="pt-5 border-t border-stone-100 dark:border-slate-800">
-            <div className="flex items-center justify-between mb-3">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">{t('auth.demoTitle')}</p>
-              <p className="text-[11px] text-slate-400">{t('auth.demoSub')}</p>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {DEMOS.map((d) => (
-                <button
-                  key={d.email}
-                  type="button"
-                  onClick={() => { navigate('/login'); setLoginForm({ email: d.email, password: d.pass }); setError(''); }}
-                  className="text-left flex items-center gap-2.5 p-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-[#FAF7F2] dark:bg-slate-800/60 hover:border-[#0F766E] hover:bg-tealbrand-50/40 dark:hover:bg-tealbrand-900/20 transition-colors"
-                >
-                  <div className={`w-8 h-8 rounded-lg ${d.color} flex items-center justify-center text-[11px] font-bold text-white shrink-0`}>
-                    {d.initials}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-heading font-bold text-xs text-slate-900 dark:text-white truncate">{t(`auth.demo${d.key}`)}</span>
-                      <span className="text-[10px] font-mono font-semibold text-[#0F766E] dark:text-tealbrand-300 shrink-0">{d.pass}</span>
+          {/* Balanced Demo Logins directly under Login form only */}
+          {tab === 'login' && (
+            <div className="pt-5 border-t border-stone-100 dark:border-slate-800">
+              <div className="flex items-center justify-between mb-3">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">{t('auth.demoTitle')}</p>
+                <p className="text-[11px] text-slate-400">{t('auth.demoSub')}</p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {DEMOS.map((d) => (
+                  <button
+                    key={d.email}
+                    type="button"
+                    onClick={() => { navigate('/login'); setLoginForm({ email: d.email, password: d.pass }); setError(''); }}
+                    className="text-left flex items-center gap-2.5 p-2.5 rounded-xl border border-stone-200 dark:border-slate-700 bg-[#FAF7F2] dark:bg-slate-800/60 hover:border-[#0F766E] hover:bg-tealbrand-50/40 dark:hover:bg-tealbrand-900/20 transition-colors"
+                  >
+                    <div className={`w-8 h-8 rounded-lg ${d.color} flex items-center justify-center text-[11px] font-bold text-white shrink-0`}>
+                      {d.initials}
                     </div>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{t(`auth.demo${d.key}Note`)}</p>
-                  </div>
-                </button>
-              ))}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-heading font-bold text-xs text-slate-900 dark:text-white truncate">{t(`auth.demo${d.key}`)}</span>
+                        <span className="text-[10px] font-mono font-semibold text-[#0F766E] dark:text-tealbrand-300 shrink-0">{d.pass}</span>
+                      </div>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{t(`auth.demo${d.key}Note`)}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>

@@ -44,7 +44,15 @@ const Home = () => {
         s.code.toLowerCase().includes(q) ||
         loc.description.toLowerCase().includes(q);
       const matchType = typeFilter === 'all' || s.schemeType === typeFilter;
-      const matchLevel = levelFilter === 'all' || s.level === 'all' || s.level === levelFilter;
+      const levelRule = (s.eligibilityRules || []).find((r) => r.field === 'educationLevel');
+      const allowedLevels = levelRule
+        ? Array.isArray(levelRule.value)
+          ? levelRule.value
+          : [levelRule.value]
+        : null;
+      const matchLevel =
+        levelFilter === 'all' ||
+        (allowedLevels ? allowedLevels.includes(levelFilter) : s.level === 'all' || s.level === levelFilter);
       return matchQ && matchType && matchLevel;
     });
   }, [schemes, search, typeFilter, levelFilter, t]);

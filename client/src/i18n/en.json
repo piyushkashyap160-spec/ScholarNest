@@ -184,6 +184,8 @@
     "evaluating": "Checking...",
     "mlTitle": "ML Best-Fit Recommendation",
     "mlSubtitle": "Powered by our RandomForest recommender trained on synthetic profile data.",
+    "noRecTitle": "No matching scholarships for this profile",
+    "noRecBody": "Adjust marks, annual family income, stream, or category to explore schemes you qualify for.",
     "matchLabel": "Match score",
     "sourceLabel": "Source",
     "eligible": "Eligible",

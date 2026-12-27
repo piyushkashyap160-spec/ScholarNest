@@ -27,7 +27,7 @@ import MeritList from './pages/MeritList';
 const PublicLayout = () => (
   <div className="min-h-screen flex flex-col bg-[#FAF7F2] dark:bg-slate-950">
     <Navbar />
-    <main className="flex-1"><Outlet /></main>
+    <main className="flex-1 pb-20"><Outlet /></main>
     <Footer />
     <ChatWidget />
   </div>
@@ -44,7 +44,7 @@ const DashboardLayout = () => {
           <span className="font-heading font-extrabold text-base text-slate-900 dark:text-white">Scholar<span className="text-[#0F766E]">Nest</span></span>
           <div className="w-9" />
         </header>
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto"><Outlet /></main>
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-24 max-w-7xl w-full mx-auto"><Outlet /></main>
       </div>
       <ChatWidget />
     </div>

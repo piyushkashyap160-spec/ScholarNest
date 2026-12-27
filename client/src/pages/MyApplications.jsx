@@ -160,7 +160,7 @@ const MyApplications = () => {
                               <div className="flex items-center gap-2 min-w-0">
                                 <FileText className="w-4 h-4 text-[#0F766E] shrink-0" />
                                 <div className="min-w-0">
-                                  <p className="font-semibold truncate">{t(`options.docs.${slot.key}`, slot.label)}</p>
+                                  <p className="font-semibold break-words leading-snug">{t(`options.docs.${slot.key}`, slot.label)}</p>
                                   {doc ? (
                                     <p className={`inline-flex items-center gap-1 text-[11px] ${doc.mismatches?.length ? 'text-coral-700' : 'text-emerald-700'}`}>
                                       {doc.mismatches?.length ? <AlertTriangle className="w-3 h-3" /> : <CheckCircle2 className="w-3 h-3" />}

@@ -37,7 +37,7 @@ const MeritList = () => {
           <h1 className="font-heading font-extrabold text-3xl text-slate-900 dark:text-white">{t('merit.title')}</h1>
           <p className="text-sm text-slate-500 mt-1">{t('merit.subtitle')}</p>
         </div>
-        <select className="input-sn sm:w-72" value={schemeId} onChange={(e) => setSchemeId(e.target.value)} aria-label={t('merit.selectScheme')}>
+        <select className="input-sn sm:w-80 pr-8" value={schemeId} onChange={(e) => setSchemeId(e.target.value)} aria-label={t('merit.selectScheme')}>
           <option value="all">{t('merit.allSchemes')}</option>
           {schemes.map((s) => <option key={s._id} value={s._id}>{getSchemeLocalized(s, t).name} ({s.code})</option>)}
         </select>

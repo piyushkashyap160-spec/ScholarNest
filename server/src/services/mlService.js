@@ -60,15 +60,17 @@ export const recommendWithML = async (profile) => {
 };
 
 const fallbackRecommend = (p) => {
-  let code = 'NEED01';
-  if (p.is_pwd && p.pwd_percent >= 40 && p.marks_percent >= 50) code = 'PWD01';
-  else if (p.gender === 'female' && p.stream === 'STEM' && p.marks_percent >= 65) code = 'WSTEM01';
-  else if (['masters', 'phd', 'postdoc'].includes(p.education_level) && p.marks_percent >= 60) code = 'RSCH01';
-  else if (p.marks_percent >= 80) code = 'MERIT01';
-  else if (['SC', 'ST', 'OBC'].includes(p.category) && p.family_income <= 500000) code = 'AFFIRM01';
+  const matches = [];
+  if (p.is_pwd && p.pwd_percent >= 40 && p.marks_percent >= 50) matches.push({ code: 'PWD01', probability: 0.92 });
+  if (p.gender === 'female' && p.stream === 'STEM' && p.marks_percent >= 65) matches.push({ code: 'WSTEM01', probability: 0.9 });
+  if (['masters', 'phd', 'postdoc'].includes(p.education_level) && p.marks_percent >= 60) matches.push({ code: 'RSCH01', probability: 0.88 });
+  if (['12th', 'bachelors', 'masters'].includes(p.education_level) && p.marks_percent >= 80) matches.push({ code: 'MERIT01', probability: 0.85 });
+  if (['SC', 'ST', 'OBC'].includes(p.category) && p.family_income <= 500000 && p.marks_percent >= 50) matches.push({ code: 'AFFIRM01', probability: 0.82 });
+  if (p.family_income <= 300000 && p.marks_percent >= 55) matches.push({ code: 'NEED01', probability: 0.8 });
+
   return {
     source: 'rule_fallback',
-    recommended_code: code,
-    top_recommendations: [{ code, probability: 1.0 }]
+    recommended_code: matches[0]?.code || null,
+    top_recommendations: matches.slice(0, 3)
   };
 };

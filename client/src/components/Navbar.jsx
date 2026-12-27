@@ -8,7 +8,7 @@ import { useTheme } from '../context/ThemeContext';
 const Navbar = () => {
   const [open, setOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef(null);
+  const headerRef = useRef(null);
   const { pathname } = useLocation();
   const { user, isAuthenticated, logout } = useAuth();
   const { lang, setLang, t, languages } = useLanguage();
@@ -27,13 +27,20 @@ const Navbar = () => {
   }, [pathname]);
 
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!menuOpen && !open) return;
     const onDocClick = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false);
+      if (headerRef.current && !headerRef.current.contains(e.target)) {
+        setMenuOpen(false);
+        setOpen(false);
+      }
     };
     document.addEventListener('mousedown', onDocClick);
-    return () => document.removeEventListener('mousedown', onDocClick);
-  }, [menuOpen]);
+    document.addEventListener('touchstart', onDocClick);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('touchstart', onDocClick);
+    };
+  }, [menuOpen, open]);
 
   const handleLogout = () => {
     logout();
@@ -50,9 +57,9 @@ const Navbar = () => {
     }`;
 
   return (
-    <header className="sticky top-0 z-40 bg-[#FAF7F2]/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-stone-200/80 dark:border-slate-800">
+    <header ref={headerRef} className="sticky top-0 z-40 bg-[#FAF7F2]/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-stone-200/80 dark:border-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        <div className="flex items-center gap-3 shrink-0" ref={menuRef}>
+        <div className="flex items-center gap-3 shrink-0">
           <div className="relative hidden md:block">
             <button
               type="button"

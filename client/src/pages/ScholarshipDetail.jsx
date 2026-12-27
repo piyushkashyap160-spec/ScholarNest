@@ -88,7 +88,7 @@ const ScholarshipDetail = () => {
             {(scheme.eligibilityRules || []).map((r, i) => (
               <li key={i} className="flex items-start gap-2.5 text-sm text-slate-700 dark:text-slate-200">
                 <CheckCircle2 className="w-4 h-4 text-[#0F766E] shrink-0 mt-0.5" />
-                <span>{r.message}</span>
+                <span>{String(r.message || '').replace(/Rs\.\s*/g, '₹')}</span>
               </li>
             ))}
           </ul>

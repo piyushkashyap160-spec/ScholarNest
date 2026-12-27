@@ -154,40 +154,50 @@ const Eligibility = () => {
       </form>
 
       {/* ML RECOMMENDATION CARD */}
-      {mlRes?.recommended && (
-        <div className="card-sn p-6 border-2 border-[#0F766E]/40 bg-tealbrand-50/40 dark:bg-tealbrand-900/20">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <span className="badge-teal mb-2"><Sparkles className="w-3.5 h-3.5" /> {t('eligibility.mlTitle')}</span>
-              <h2 className="font-heading font-extrabold text-2xl text-slate-900 dark:text-white">
-                {getSchemeLocalized(mlRes.recommended, t).name}
-              </h2>
-              <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">{t('eligibility.mlSubtitle')}</p>
+      {mlRes && (
+        mlRes.recommended ? (
+          <div className="card-sn p-6 border-2 border-[#0F766E]/40 bg-tealbrand-50/40 dark:bg-tealbrand-900/20">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <span className="badge-teal mb-2"><Sparkles className="w-3.5 h-3.5" /> {t('eligibility.mlTitle')}</span>
+                <h2 className="font-heading font-extrabold text-2xl text-slate-900 dark:text-white">
+                  {getSchemeLocalized(mlRes.recommended, t).name}
+                </h2>
+                <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">{t('eligibility.mlSubtitle')}</p>
+              </div>
+              <Link to={`/apply/${mlRes.recommended._id}`} className="btn-accent py-2.5 px-5">
+                {t('eligibility.applyFor')} <ArrowRight className="w-4 h-4" />
+              </Link>
             </div>
-            <Link to={`/apply/${mlRes.recommended._id}`} className="btn-accent py-2.5 px-5">
-              {t('eligibility.applyFor')} <ArrowRight className="w-4 h-4" />
-            </Link>
+            {mlRes.ranked?.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
+                {mlRes.ranked.map((r) => {
+                  const pct = Math.round(r.probability * 100);
+                  return (
+                    <div key={r.scheme._id} className="rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 p-4 space-y-2.5 shadow-sm hover:-translate-y-0.5 transition-transform">
+                      <div className="flex justify-between items-start gap-2">
+                        <p className="font-heading font-bold text-sm text-slate-900 dark:text-white leading-snug">{getSchemeLocalized(r.scheme, t).name}</p>
+                        <span className="text-xs font-extrabold text-[#0F766E] shrink-0">{pct}%</span>
+                      </div>
+                      <div className="h-2 rounded-full bg-stone-100 dark:bg-slate-800 overflow-hidden">
+                        <div className="h-full rounded-full bg-gradient-to-r from-[#0F766E] to-[#14B8A6] transition-all duration-500" style={{ width: `${Math.max(8, pct)}%` }} />
+                      </div>
+                      <p className="text-[11px] text-slate-500">{t('eligibility.matchLabel')}</p>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
-          {mlRes.ranked?.length > 0 && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5">
-              {mlRes.ranked.map((r) => {
-                const pct = Math.round(r.probability * 100);
-                return (
-                  <div key={r.scheme._id} className="rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 p-4 space-y-2.5 shadow-sm hover:-translate-y-0.5 transition-transform">
-                    <div className="flex justify-between items-start gap-2">
-                      <p className="font-heading font-bold text-sm text-slate-900 dark:text-white leading-snug">{getSchemeLocalized(r.scheme, t).name}</p>
-                      <span className="text-xs font-extrabold text-[#0F766E] shrink-0">{pct}%</span>
-                    </div>
-                    <div className="h-2 rounded-full bg-stone-100 dark:bg-slate-800 overflow-hidden">
-                      <div className="h-full rounded-full bg-gradient-to-r from-[#0F766E] to-[#14B8A6] transition-all duration-500" style={{ width: `${Math.max(8, pct)}%` }} />
-                    </div>
-                    <p className="text-[11px] text-slate-500">{t('eligibility.matchLabel')}</p>
-                  </div>
-                );
-              })}
+        ) : (
+          <div className="card-sn p-6 border-2 border-coral-200 dark:border-coral-700/40 bg-coral-50/40 dark:bg-coral-700/10 flex items-start gap-3">
+            <XCircle className="w-5 h-5 text-[#E55A47] shrink-0 mt-0.5" />
+            <div>
+              <h2 className="font-heading font-bold text-base text-slate-900 dark:text-white">{t('eligibility.noRecTitle')}</h2>
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">{t('eligibility.noRecBody')}</p>
             </div>
-          )}
-        </div>
+          </div>
+        )
       )}
 
       {/* PLAIN RULE BREAKDOWN */}
@@ -210,9 +220,25 @@ const Eligibility = () => {
                 <div className="flex items-start gap-2">
                   {r.passed ? <CheckCircle2 className="w-4 h-4 text-[#0F766E] shrink-0 mt-0.5" /> : <XCircle className="w-4 h-4 text-[#E55A47] shrink-0 mt-0.5" />}
                   <div>
-                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{r.message}</p>
+                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{String(r.message || '').replace(/Rs\.\s*/g, '₹')}</p>
                     <p className="text-xs text-slate-500">
-                      {t('eligibility.yourValue')}: <strong>{String(r.actual)}</strong> · {t('eligibility.required')}: <strong>{Array.isArray(r.expected) ? r.expected.join(', ') : String(r.expected)}</strong>
+                      {t('eligibility.yourValue')}: <strong>{
+                        r.field === 'educationLevel' ? optLabel('levels', r.actual, t)
+                        : r.field === 'familyIncome' ? `₹${Number(r.actual || 0).toLocaleString('en-IN')}`
+                        : r.field === 'marksPercent' ? `${r.actual}%`
+                        : r.field === 'gender' ? optLabel('genders', r.actual, t)
+                        : r.field === 'stream' ? optLabel('streams', r.actual, t)
+                        : r.field === 'category' ? optLabel('categories', r.actual, t)
+                        : String(r.actual)
+                      }</strong> · {t('eligibility.required')}: <strong>{
+                        Array.isArray(r.expected)
+                          ? r.expected.map((v) => r.field === 'educationLevel' ? optLabel('levels', v, t) : String(v)).join(', ')
+                          : r.field === 'familyIncome' ? `₹${Number(r.expected || 0).toLocaleString('en-IN')}`
+                          : r.field === 'marksPercent' ? `${r.expected}%`
+                          : r.field === 'gender' ? optLabel('genders', r.expected, t)
+                          : r.field === 'stream' ? optLabel('streams', r.expected, t)
+                          : String(r.expected)
+                      }</strong>
                     </p>
                   </div>
                 </div>
