@@ -175,22 +175,6 @@ const Home = () => {
           </div>
         </div>
       </section>
-
-      {/* CTA */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#134E4A] via-[#0F766E] to-[#0D9488] text-white px-8 py-12 flex flex-col md:flex-row items-center justify-between gap-6 shadow-lift">
-          <div className="pointer-events-none absolute inset-0 bg-dots-light opacity-40" />
-          <div className="pointer-events-none absolute -right-12 -bottom-12 w-56 h-56 rounded-full bg-[#F97360]/35 blur-3xl" />
-          <div className="relative">
-            <h2 className="font-heading font-extrabold text-2xl sm:text-3xl">{t('cta.title')}</h2>
-            <p className="text-tealbrand-100 text-sm mt-1.5">{t('cta.subtitle')}</p>
-          </div>
-          <div className="relative flex gap-3 shrink-0">
-            <Link to="/register" className="btn-accent py-3 px-6">{t('cta.register')}</Link>
-            <Link to="/login" className="inline-flex items-center px-6 py-3 rounded-xl font-semibold text-sm border border-white/35 hover:bg-white/15 backdrop-blur-sm transition-colors">{t('cta.demo')}</Link>
-          </div>
-        </div>
-      </section>
     </div>
   );
 };
