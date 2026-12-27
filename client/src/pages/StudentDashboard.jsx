@@ -1,97 +1,37 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Clock, FileText, Save, Sparkles, XCircle } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Clock, FileText, Sparkles, XCircle } from 'lucide-react';
 import axiosClient from '../api/axiosClient';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { ALL_INDIAN_STATES_AND_UTS, CATEGORIES, EDUCATION_LEVELS, GENDERS, STREAMS } from '../constants/indianStates';
 import { LoadingState } from '../components/States';
-import { getSchemeLocalized, optLabel } from '../utils/i18nHelpers';
+import { getSchemeLocalized } from '../utils/i18nHelpers';
 
 const StudentDashboard = () => {
-  const { user, updateProfile } = useAuth();
-  const { t, setLang } = useLanguage();
+  const { user } = useAuth();
+  const { t } = useLanguage();
   const [apps, setApps] = useState([]);
   const [mlRec, setMlRec] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const [profileForm, setProfileForm] = useState({
-    name: user?.name || '',
-    preferredLanguage: user?.preferredLanguage || 'en',
-    gender: user?.profile?.gender || 'female',
-    category: user?.profile?.category || 'General',
-    state: user?.profile?.state || 'Karnataka',
-    age: user?.profile?.age || 20,
-    disability: Boolean(user?.profile?.disability),
-    disabilityPercent: user?.profile?.disabilityPercent || 0,
-    familyIncome: user?.profile?.familyIncome || 0,
-    level: user?.profile?.education?.level || 'bachelors',
-    stream: user?.profile?.education?.stream || 'STEM',
-    customStream: user?.profile?.education?.customStream || '',
-    course: user?.profile?.education?.course || '',
-    university: user?.profile?.education?.university || '',
-    marksPercent: user?.profile?.education?.marksPercent || 0
-  });
-  const [saving, setSaving] = useState(false);
-  const [savedMsg, setSavedMsg] = useState('');
-  const [saveErr, setSaveErr] = useState('');
-
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      const [aRes, rRes] = await Promise.all([
-        axiosClient.get('/applications/mine'),
-        axiosClient.get('/eligibility/recommend')
-      ]);
-      setApps(aRes.data.applications || []);
-      setMlRec(rRes.data);
-    } catch {
-      // handled gracefully
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
+    const loadData = async () => {
+      setLoading(true);
+      try {
+        const [aRes, rRes] = await Promise.all([
+          axiosClient.get('/applications/mine'),
+          axiosClient.get('/eligibility/recommend')
+        ]);
+        setApps(aRes.data.applications || []);
+        setMlRec(rRes.data);
+      } catch {
+        // handled gracefully
+      } finally {
+        setLoading(false);
+      }
+    };
     loadData();
   }, []);
-
-  const handleSave = async (e) => {
-    e.preventDefault();
-    setSaving(true);
-    setSavedMsg('');
-    setSaveErr('');
-    try {
-      await updateProfile({
-        name: profileForm.name,
-        preferredLanguage: profileForm.preferredLanguage,
-        profile: {
-          gender: profileForm.gender,
-          category: profileForm.category,
-          state: profileForm.state,
-          age: Number(profileForm.age),
-          disability: profileForm.disability,
-          disabilityPercent: profileForm.disability ? Number(profileForm.disabilityPercent) : 0,
-          familyIncome: Number(profileForm.familyIncome),
-          education: {
-            level: profileForm.level,
-            stream: profileForm.stream,
-            customStream: profileForm.stream === 'Other' ? profileForm.customStream.trim() : '',
-            course: profileForm.course,
-            university: profileForm.university,
-            marksPercent: Number(profileForm.marksPercent)
-          }
-        }
-      });
-      setLang(profileForm.preferredLanguage);
-      setSavedMsg(t('student.savedMsg'));
-      loadData();
-    } catch (err) {
-      setSaveErr(err.response?.data?.message || t('student.saveError'));
-    } finally {
-      setSaving(false);
-    }
-  };
 
   if (loading) return <LoadingState />;
 
@@ -147,45 +87,6 @@ const StudentDashboard = () => {
           </div>
         </div>
       )}
-
-      {/* Editable Profile */}
-      <form onSubmit={handleSave} className="card-sn p-6 space-y-4">
-        <h2 className="font-heading font-bold text-lg text-slate-900 dark:text-white">{t('student.profileTitle')}</h2>
-        {savedMsg && <div className="p-3 rounded-xl bg-emerald-50 text-emerald-700 text-xs flex items-center gap-2"><CheckCircle2 className="w-4 h-4" />{savedMsg}</div>}
-        {saveErr && <div className="p-3 rounded-xl bg-coral-50 text-coral-700 text-xs">{saveErr}</div>}
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div><label className="label-sn">{t('auth.name')}</label><input className="input-sn" value={profileForm.name} onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })} /></div>
-          <div><label className="label-sn">{t('auth.language')}</label><select className="input-sn" value={profileForm.preferredLanguage} onChange={(e) => setProfileForm({ ...profileForm, preferredLanguage: e.target.value })}><option value="en">English</option><option value="hi">हिन्दी</option><option value="kn">ಕನ್ನಡ</option></select></div>
-          <div><label className="label-sn">{t('quickCheck.category')}</label><select className="input-sn" value={profileForm.category} onChange={(e) => setProfileForm({ ...profileForm, category: e.target.value })}>{CATEGORIES.map((c) => <option key={c} value={c}>{optLabel('categories', c, t)}</option>)}</select></div>
-          <div><label className="label-sn">{t('quickCheck.gender')}</label><select className="input-sn" value={profileForm.gender} onChange={(e) => setProfileForm({ ...profileForm, gender: e.target.value })}>{GENDERS.map((g) => <option key={g.value} value={g.value}>{optLabel('genders', g.value, t)}</option>)}</select></div>
-          <div><label className="label-sn">{t('quickCheck.stream')}</label><select className="input-sn" value={profileForm.stream} onChange={(e) => setProfileForm({ ...profileForm, stream: e.target.value, customStream: e.target.value === 'Other' ? profileForm.customStream : '' })}>{STREAMS.map((s) => <option key={s.value} value={s.value}>{optLabel('streams', s.value, t)}</option>)}</select></div>
-          {profileForm.stream === 'Other' && (
-            <div><label className="label-sn">{t('quickCheck.specifyStream')} *</label><input className="input-sn" required minLength={2} placeholder={t('quickCheck.specifyStreamPh')} value={profileForm.customStream} onChange={(e) => setProfileForm({ ...profileForm, customStream: e.target.value })} /></div>
-          )}
-          <div><label className="label-sn">{t('quickCheck.level')}</label><select className="input-sn" value={profileForm.level} onChange={(e) => setProfileForm({ ...profileForm, level: e.target.value })}>{EDUCATION_LEVELS.map((l) => <option key={l.value} value={l.value}>{optLabel('levels', l.value, t)}</option>)}</select></div>
-          <div><label className="label-sn">{t('student.course')}</label><input className="input-sn" value={profileForm.course} onChange={(e) => setProfileForm({ ...profileForm, course: e.target.value })} /></div>
-          <div><label className="label-sn">{t('student.university')}</label><input className="input-sn" value={profileForm.university} onChange={(e) => setProfileForm({ ...profileForm, university: e.target.value })} /></div>
-          <div><label className="label-sn">{t('auth.state')}</label><select className="input-sn" value={profileForm.state} onChange={(e) => setProfileForm({ ...profileForm, state: e.target.value })}>{ALL_INDIAN_STATES_AND_UTS.map((s) => <option key={s} value={s}>{s}</option>)}</select></div>
-          <div><label className="label-sn">{t('student.marks')}</label><input type="number" min="0" max="100" step="0.1" className="input-sn" value={profileForm.marksPercent} onChange={(e) => setProfileForm({ ...profileForm, marksPercent: e.target.value })} /></div>
-          <div><label className="label-sn">{t('student.income')}</label><input type="number" min="0" step="1000" className="input-sn" value={profileForm.familyIncome} onChange={(e) => setProfileForm({ ...profileForm, familyIncome: e.target.value })} /></div>
-          <div><label className="label-sn">{t('student.age')}</label><input type="number" min="12" max="60" className="input-sn" value={profileForm.age} onChange={(e) => setProfileForm({ ...profileForm, age: e.target.value })} /></div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#FAF7F2] dark:bg-slate-800/70 px-4 py-3">
-          <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
-            <input type="checkbox" className="rounded text-[#0F766E]" checked={profileForm.disability} onChange={(e) => setProfileForm({ ...profileForm, disability: e.target.checked })} />
-            {t('quickCheck.disability')}
-          </label>
-          {profileForm.disability && (
-            <input type="number" min="0" max="100" className="input-sn w-24 py-1 text-xs" value={profileForm.disabilityPercent} onChange={(e) => setProfileForm({ ...profileForm, disabilityPercent: e.target.value })} />
-          )}
-        </div>
-
-        <button type="submit" disabled={saving} className="btn-primary">
-          <Save className="w-4 h-4" /> {saving ? t('student.saving') : t('student.saveProfile')}
-        </button>
-      </form>
     </div>
   );
 };

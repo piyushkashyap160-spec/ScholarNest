@@ -12,6 +12,7 @@ import {
   Moon,
   Sparkles,
   Sun,
+  User,
   X
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -23,7 +24,8 @@ const navByRole = {
     { to: '/student', key: 'sidebar.studentHome', icon: LayoutDashboard, end: true },
     { to: '/applications', key: 'sidebar.myApplications', icon: FileText },
     { to: '/eligibility', key: 'sidebar.checkEligibility', icon: Sparkles },
-    { to: '/', key: 'sidebar.browse', icon: Compass, end: true }
+    { to: '/', key: 'sidebar.browse', icon: Compass, end: true },
+    { to: '/profile', key: 'sidebar.profile', icon: User }
   ],
   admin: [
     { to: '/admin', key: 'sidebar.adminReview', icon: CheckSquare, end: true },

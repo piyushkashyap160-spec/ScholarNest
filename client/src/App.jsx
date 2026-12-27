@@ -17,6 +17,7 @@ import ScholarshipDetail from './pages/ScholarshipDetail';
 import Eligibility from './pages/Eligibility';
 import Auth from './pages/Auth';
 import StudentDashboard from './pages/StudentDashboard';
+import Profile from './pages/Profile';
 import Apply from './pages/Apply';
 import MyApplications from './pages/MyApplications';
 import AdminReview from './pages/AdminReview';
@@ -67,6 +68,7 @@ function App() {
 
               <Route element={<DashboardLayout />}>
                 <Route path="/student" element={<ProtectedRoute allowedRoles={['student', 'admin']}><StudentDashboard /></ProtectedRoute>} />
+                <Route path="/profile" element={<ProtectedRoute allowedRoles={['student', 'admin']}><Profile /></ProtectedRoute>} />
                 <Route path="/apply/:schemeId" element={<ProtectedRoute allowedRoles={['student', 'admin']}><Apply /></ProtectedRoute>} />
                 <Route path="/applications" element={<ProtectedRoute allowedRoles={['student', 'admin']}><MyApplications /></ProtectedRoute>} />
                 <Route path="/admin" element={<ProtectedRoute allowedRoles={['admin']}><AdminReview /></ProtectedRoute>} />
