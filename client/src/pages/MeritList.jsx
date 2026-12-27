@@ -9,16 +9,13 @@ import { getSchemeLocalized, optLabel } from '../utils/i18nHelpers';
 const MeritList = () => {
   const { t } = useLanguage();
   const [schemes, setSchemes] = useState([]);
-  const [schemeId, setSchemeId] = useState('');
+  const [schemeId, setSchemeId] = useState('all');
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     axiosClient.get('/schemes').then((res) => {
-      const list = res.data.schemes || [];
-      setSchemes(list);
-      if (list.length > 0) setSchemeId(list[0]._id);
-      else setLoading(false);
+      setSchemes(res.data.schemes || []);
     });
   }, []);
 
@@ -41,6 +38,7 @@ const MeritList = () => {
           <p className="text-sm text-slate-500 mt-1">{t('merit.subtitle')}</p>
         </div>
         <select className="input-sn sm:w-72" value={schemeId} onChange={(e) => setSchemeId(e.target.value)} aria-label={t('merit.selectScheme')}>
+          <option value="all">{t('merit.allSchemes')}</option>
           {schemes.map((s) => <option key={s._id} value={s._id}>{getSchemeLocalized(s, t).name} ({s.code})</option>)}
         </select>
       </div>
@@ -62,6 +60,7 @@ const MeritList = () => {
               <tr>
                 <th className="p-4">{t('merit.rank')}</th>
                 <th className="p-4">{t('merit.student')}</th>
+                {schemeId === 'all' && <th className="p-4">{t('merit.scheme')}</th>}
                 <th className="p-4">{t('merit.category')}</th>
                 <th className="p-4">{t('merit.stream')}</th>
                 <th className="p-4">{t('merit.marks')}</th>
@@ -92,6 +91,11 @@ const MeritList = () => {
                     )}
                   </td>
                   <td className="p-4"><p className="font-semibold text-slate-900 dark:text-white">{row.studentName}</p><p className="font-mono text-[11px] text-slate-400">{row.applicationNo}</p></td>
+                  {schemeId === 'all' && (
+                    <td className="p-4 text-xs">
+                      <span className="badge-teal">{row.schemeCode}</span>
+                    </td>
+                  )}
                   <td className="p-4 text-xs">{optLabel('categories', row.category, t)}</td>
                   <td className="p-4 text-xs">{row.stream}</td>
                   <td className="p-4 text-xs">{row.marksPercent}%</td>
