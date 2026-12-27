@@ -391,11 +391,9 @@
     "s4": "How does OCR check work?"
   },
   "footer": {
-    "about": "ScholarNest is a simplified scholarship management portal built for a college Web Technology Lab. All schemes and documents are fictional sample data.",
+    "about": "ScholarNest is a unified scholarship and fellowship portal. All schemes and documents are fictional sample data.",
     "links": "Explore",
-    "noticeTitle": "Demo Notice",
-    "noticeBody": "No real government agency, bank, or payment gateway is connected. Sample PDFs are marked FAKE.",
-    "copyright": "ScholarNest — Web Technology Lab"
+    "copyright": "ScholarNest"
   },
   "common": {
     "loading": "Loading...",
