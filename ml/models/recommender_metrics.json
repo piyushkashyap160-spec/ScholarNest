@@ -1,0 +1,22 @@
+{
+  "model": "Multi-Class RandomForestClassifier (120 trees, max_depth=10)",
+  "framework": "scikit-learn 1.9.1 (Python 3.12)",
+  "trained_at": "2026-12-25T15:13:03.879034+00:00",
+  "eligible_rows_used": 6445,
+  "test_accuracy": "80.76%",
+  "weighted_f1": "0.8002",
+  "cv_5fold_accuracy": "82.93%",
+  "features": [
+    "age",
+    "category",
+    "gender",
+    "state",
+    "education_level",
+    "stream",
+    "marks_percent",
+    "family_income",
+    "is_pwd",
+    "pwd_percent"
+  ],
+  "synthetic_disclosure": "Trained on synthetic rule-generated student profiles for academic demonstration only."
+}
