@@ -22,7 +22,7 @@ A full-stack scholarship management portal built with **React + Vite + Tailwind 
 ## Key Features
 
 - **2 Roles:** `student` and `admin`
-- **11 Clean Pages:**
+- **12 Clean Pages:**
   1. **Home (`/`)** — editorial hero, highlight stats, filterable scholarship cards (search, type, level matched against eligibility rules), and 4-step How It Works
   2. **Scholarship Detail (`/scholarships/:id`)** — stipend, seats, deadline, rules, and required documents
   3. **Eligibility Checker & ML Recommender (`/eligibility`)** — rule-by-rule breakdown with human-readable labels and `₹` formatting, plus rule-verified ML recommendations
@@ -34,6 +34,7 @@ A full-stack scholarship management portal built with **React + Vite + Tailwind 
   9. **Admin Review Queue (`/admin`)** — shows complete applications only (all required docs uploaded); `Review` button appears on `Submitted` rows only (`Approved` → `Finalized`, `Rejected` → `Awaiting resubmit`)
   10. **Admin Scholarships & Rules (`/admin/scholarships`)** — create/edit schemes, eligibility rules, and required documents in one form
   11. **Merit List (`/admin/merit-list`)** — defaults to **`All Scholarships`** (no Rank column), switches to per-scheme ranking with transparent formula weights; shows **complete + `Approved` applications only**
+  12. **Students Directory (`/admin/students`)** — read-only admin directory of all registered student accounts (search, profile summary, application counts, join date)
 - **6 Fictional Scholarships:** `MERIT01` Merit Excellence, `NEED01` Need-Based Support, `WSTEM01` Women in STEM, `AFFIRM01` SC/ST/OBC Support *(only scheme requiring a category certificate)*, `PWD01` Disability Support, `RSCH01` Research Fellowship
 - **6 Categories:** `General`, `OBC`, `SC`, `ST`, `EWS`, `Minority` *(no default to `ST`)*
 - **Academic Stream:** `STEM`, `Medical`, `Commerce`, `Arts`, `Law`, `Management`, `Other` *(selecting **`Other`** requires specifying a custom stream across Register, Profile, Eligibility, and Apply)*
@@ -68,7 +69,7 @@ A full-stack scholarship management portal built with **React + Vite + Tailwind 
 ## API Routes Overview
 
 - **Health:** `GET /api/health`
-- **Auth:** `POST /api/auth/send-otp`, `POST /api/auth/verify-otp`, `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `PUT /api/auth/profile`
+- **Auth:** `POST /api/auth/send-otp`, `POST /api/auth/verify-otp`, `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `PUT /api/auth/profile`, `GET /api/auth/students` *(admin — read-only)*
 - **Schemes:** `GET /api/schemes`, `GET /api/schemes/:id`, `POST /api/schemes`, `PUT /api/schemes/:id`, `DELETE /api/schemes/:id` *(admin mutations)*
 - **Eligibility & ML:** `POST /api/eligibility/check`, `POST /api/eligibility/recommend`, `GET /api/eligibility/recommend`
 - **Applications:** `POST /api/applications`, `GET /api/applications/mine`, `GET /api/applications` *(admin — complete required docs only)*, `GET /api/applications/:id`, `PATCH /api/applications/:id/status` *(admin — blocks approving incomplete docs)*, `DELETE /api/applications/:id`

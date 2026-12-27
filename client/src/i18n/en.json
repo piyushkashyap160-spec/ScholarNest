@@ -20,6 +20,7 @@
     "adminReview": "Review Queue",
     "adminScholarships": "Scholarships & Rules",
     "meritList": "Merit List",
+    "adminStudents": "Students",
     "browse": "Browse Scholarships"
   },
   "hero": {
@@ -390,6 +391,22 @@
     "cancel": "Cancel",
     "saveError": "Could not save scholarship. Check required fields.",
     "emptyTitle": "No scholarships yet"
+  },
+  "adminStudents": {
+    "title": "Registered Students",
+    "subtitle": "Read-only directory of student accounts created on ScholarNest.",
+    "badge": "Read-only",
+    "total": "Total Students",
+    "searchPh": "Search by name, email, category, or stream...",
+    "emptyTitle": "No matching students",
+    "student": "Student",
+    "category": "Category",
+    "stream": "Stream",
+    "level": "Level",
+    "marks": "Marks",
+    "income": "Income",
+    "apps": "Applications",
+    "joined": "Joined"
   },
   "merit": {
     "title": "Merit List",

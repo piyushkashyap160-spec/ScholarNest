@@ -23,6 +23,7 @@ import MyApplications from './pages/MyApplications';
 import AdminReview from './pages/AdminReview';
 import AdminScholarships from './pages/AdminScholarships';
 import MeritList from './pages/MeritList';
+import AdminStudents from './pages/AdminStudents';
 
 const PublicLayout = () => (
   <div className="min-h-screen flex flex-col bg-[#FAF7F2] dark:bg-slate-950">
@@ -74,6 +75,7 @@ function App() {
                 <Route path="/admin" element={<ProtectedRoute allowedRoles={['admin']}><AdminReview /></ProtectedRoute>} />
                 <Route path="/admin/scholarships" element={<ProtectedRoute allowedRoles={['admin']}><AdminScholarships /></ProtectedRoute>} />
                 <Route path="/admin/merit-list" element={<ProtectedRoute allowedRoles={['admin']}><MeritList /></ProtectedRoute>} />
+                <Route path="/admin/students" element={<ProtectedRoute allowedRoles={['admin']}><AdminStudents /></ProtectedRoute>} />
               </Route>
 
               <Route path="*" element={<Navigate to="/" replace />} />

@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+import Application from '../models/Application.js';
 import OtpVerification from '../models/OtpVerification.js';
 import { sendOtpEmail } from '../services/emailService.js';
 
@@ -239,6 +240,31 @@ export const updateProfile = async (req, res, next) => {
 
     await user.save();
     res.json({ success: true, user: sanitize(user) });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const listStudents = async (req, res, next) => {
+  try {
+    const users = await User.find({ role: 'student' })
+      .select('-passwordHash')
+      .sort({ createdAt: -1 })
+      .lean();
+
+    const userIds = users.map((u) => u._id);
+    const counts = await Application.aggregate([
+      { $match: { studentId: { $in: userIds } } },
+      { $group: { _id: '$studentId', count: { $sum: 1 } } }
+    ]);
+    const countMap = Object.fromEntries(counts.map((c) => [String(c._id), c.count]));
+
+    const students = users.map((u) => ({
+      ...u,
+      applicationCount: countMap[String(u._id)] || 0
+    }));
+
+    res.json({ success: true, count: students.length, students });
   } catch (error) {
     next(error);
   }
