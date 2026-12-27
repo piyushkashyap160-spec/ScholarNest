@@ -1,7 +1,7 @@
 {
   "name": "scholarnest-server",
   "version": "1.0.0",
-  "description": "ScholarNest Scholarship Management System Backend (Web Technology Lab)",
+  "description": "ScholarNest Scholarship & Fellowship Management System Backend",
   "main": "src/server.js",
   "type": "module",
   "scripts": {

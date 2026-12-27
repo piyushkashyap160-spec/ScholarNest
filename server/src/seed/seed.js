@@ -340,7 +340,7 @@ const seed = async () => {
   ]);
   await createApp('deepak.das@example.com', 'AFFIRM01', 'Submitted', '', []);
 
-  console.log('Seeded ScholarNest (simplified): 4 models, 6 schemes, 1 admin + 9 students, 9 applications.');
+  console.log('Seeded ScholarNest: 6 schemes, 1 admin + 9 students, 9 applications.');
   await mongoose.disconnect();
 };
 
