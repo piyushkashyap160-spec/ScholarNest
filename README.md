@@ -22,25 +22,27 @@ A full-stack scholarship management portal built with **React + Vite + Tailwind 
 ## Key Features
 
 - **2 Roles:** `student` and `admin`
-- **10 Clean Pages:**
-  1. **Home (`/`)** — editorial hero, highlight stats, filterable scholarship cards (search, type, level), and 4-step How It Works
+- **11 Clean Pages:**
+  1. **Home (`/`)** — editorial hero, highlight stats, filterable scholarship cards (search, type, level matched against eligibility rules), and 4-step How It Works
   2. **Scholarship Detail (`/scholarships/:id`)** — stipend, seats, deadline, rules, and required documents
-  3. **Eligibility Checker & ML Recommender (`/eligibility`)** — rule-by-rule breakdown plus ranked ML recommendations
-  4. **Auth (`/login`, `/register`)** — URL-synced Login & Register pages with **real email OTP verification** on signup and 1-click demo autofill
-  5. **Student Dashboard & Profile (`/student`)** — summary counts, ML recommendations, and editable profile
-  6. **Apply with Upload & OCR (`/apply/:schemeId`)** — submit application and upload required documents with instant OCR verification
-  7. **My Applications (`/applications`)** — track statuses (`Submitted` → `Approved` / `Rejected`) and admin remarks
-  8. **Admin Review Queue (`/admin`)** — inspect OCR checks, open uploaded PDFs, and approve/reject with remarks
-  9. **Admin Scholarships & Rules (`/admin/scholarships`)** — create/edit schemes, eligibility rules, and required documents in one form
-  10. **Merit List (`/admin/merit-list`)** — transparent deterministic merit score formula and ranking
+  3. **Eligibility Checker & ML Recommender (`/eligibility`)** — rule-by-rule breakdown with human-readable labels and `₹` formatting, plus rule-verified ML recommendations
+  4. **Auth (`/login`, `/register`)** — URL-synced Login & Register pages with **real email OTP verification** on signup, auto-applied preferred language on login, and 1-click demo autofill on `/login` only
+  5. **Student Dashboard (`/student`)** — summary counts, ML recommendations with smart status buttons (`Approved` / `Submitted` / `Re-upload` / `Apply`), and compact **Recent Applications** preview
+  6. **Profile (`/profile`)** — dedicated sidebar page opening in read-only view with **Edit Profile**, **Save Profile**, and **Cancel**
+  7. **Apply with Upload & OCR (`/apply/:schemeId`)** — submit application and upload required documents with strict OCR verification (blocks finishing until all required documents are uploaded)
+  8. **My Applications (`/applications`)** — track statuses (`Submitted` → `Approved` / `Rejected`), admin remarks, mismatch alerts, and **Re-upload** for rejected applications (auto-resubmits to `Submitted`)
+  9. **Admin Review Queue (`/admin`)** — shows complete applications only (all required docs uploaded); `Review` button appears on `Submitted` rows only (`Approved` → `Finalized`, `Rejected` → `Awaiting resubmit`)
+  10. **Admin Scholarships & Rules (`/admin/scholarships`)** — create/edit schemes, eligibility rules, and required documents in one form
+  11. **Merit List (`/admin/merit-list`)** — defaults to **`All Scholarships`** (no Rank column), switches to per-scheme ranking with transparent formula weights; shows **complete + `Approved` applications only**
 - **6 Fictional Scholarships:** `MERIT01` Merit Excellence, `NEED01` Need-Based Support, `WSTEM01` Women in STEM, `AFFIRM01` SC/ST/OBC Support *(only scheme requiring a category certificate)*, `PWD01` Disability Support, `RSCH01` Research Fellowship
 - **6 Categories:** `General`, `OBC`, `SC`, `ST`, `EWS`, `Minority` *(no default to `ST`)*
 - **Academic Stream:** `STEM`, `Medical`, `Commerce`, `Arts`, `Law`, `Management`, `Other` *(selecting **`Other`** requires specifying a custom stream across Register, Profile, Eligibility, and Apply)*
 - **Real Email OTP Verification:** 6-digit OTP sent via **Brevo HTTPS API** (port `443`, compatible with Render free tier). Codes and verification tokens are bcrypt-hashed in MongoDB with a 10-minute TTL expiry, 45-second resend cooldown, and max 5 attempts. `/api/auth/register` requires a valid server-issued `verificationToken`.
 - **Full 3-Language UI + Chatbot:** English (`EN`), Hindi (`हिं`), Kannada (`ಕನ್ನಡ`) — localized pages, dropdowns, scheme cards, statuses, OTP emails, and chatbot responses
 - **Clean Navigation & Design:** 3-line (`≡`) dropdown menu (`Home` / `Eligibility`), light theme default (`#FAF7F2`, teal `#0F766E`, accessible coral-red `#C94A38`), `Fraunces` display hero serif + `Plus Jakarta Sans` headings + `Inter` body (+ Devanagari & Kannada serif fallbacks), and persisted dark mode toggle
-- **Local OCR Verification:** Extracts marks, income, disability %, and category using `pdf.js` and `tesseract.js`; flags mismatches cleanly. Missing uploaded files return `404 File not found` (never falls back to another file).
-- **ML Scope:** Keeps **only** the scholarship recommendation model (`scheme_recommender.joblib`). Eligibility and merit ranking use plain deterministic rules.
+- **Local OCR Verification:** Extracts marks, income, disability %, and category using `pdf.js` and `tesseract.js`. Unrecognized/unrelated PDFs are capped at **`25%`** confidence with a critical mismatch; unreadable/blank PDFs at **`15%`**; wrong document types at **`30%`**; missing key fields at **`65%`**. Only genuine matching documents score high (`~94%`). Missing uploaded files return `404 File not found` (never falls back to another file).
+- **ML Scope:** Keeps **only** the scholarship recommendation model (`scheme_recommender.joblib`). Every recommendation (including fallback) is verified against deterministic `evaluateSchemeRules()` so ineligible profiles return no match instead of false suggestions. Eligibility and merit ranking use plain deterministic rules.
+- **Disbursement Scope:** Intentionally ends at **`Approved`** — the finalized **Merit List** is handed off to the college/funding authority for external payout so no sensitive bank details are collected or stored.
 
 ---
 
@@ -69,10 +71,10 @@ A full-stack scholarship management portal built with **React + Vite + Tailwind 
 - **Auth:** `POST /api/auth/send-otp`, `POST /api/auth/verify-otp`, `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `PUT /api/auth/profile`
 - **Schemes:** `GET /api/schemes`, `GET /api/schemes/:id`, `POST /api/schemes`, `PUT /api/schemes/:id`, `DELETE /api/schemes/:id` *(admin mutations)*
 - **Eligibility & ML:** `POST /api/eligibility/check`, `POST /api/eligibility/recommend`, `GET /api/eligibility/recommend`
-- **Applications:** `POST /api/applications`, `GET /api/applications/mine`, `GET /api/applications` *(admin)*, `PUT /api/applications/:id/review` *(admin)*
-- **Documents:** `POST /api/documents/upload/:appId`, `GET /api/documents/:id/file`
-- **Merit List:** `GET /api/merit`
-- **Chatbot:** `POST /api/chatbot`
+- **Applications:** `POST /api/applications`, `GET /api/applications/mine`, `GET /api/applications` *(admin — complete required docs only)*, `GET /api/applications/:id`, `PATCH /api/applications/:id/status` *(admin — blocks approving incomplete docs)*, `DELETE /api/applications/:id`
+- **Documents:** `POST /api/documents/upload/:appId` *(re-uploading on a `Rejected` app resets status to `Submitted`)*, `GET /api/documents/:id/file`
+- **Merit List:** `GET /api/merit/:schemeId` *(admin — supports `all`, returns complete + `Approved` apps only)*
+- **Chatbot:** `POST /api/chatbot/message`
 
 ---
 
@@ -160,4 +162,8 @@ Existing seeded demo accounts log in directly without registration OTP:
 | **Student** | `priya.nair@example.com` | `Student@123` | OBC, Category certificate OCR demo |
 | **Student** | `arjun.kulkarni@example.com` | `Student@123` | Disability 55%, Kannada preferred language |
 | **Student** | `rohan.verma@example.com` | `Student@123` | EWS, Need-Based Grant, Hindi preferred language |
-| **Student** | `vikram.rao@example.com` | `Student@123` | Rejected income-mismatch OCR demo |
+| **Student** | `vikram.rao@example.com` | `Student@123` | Income-mismatch OCR demo (`SAMPLE_mismatched_income.pdf` → `40%`) |
+
+### Sample OCR Test PDFs (`server/src/assets/sample_docs/`)
+- **Passes (`94%`, 0 mismatches):** `SAMPLE_category_cert_priya.pdf` (Priya Nair, `OBC`), `SAMPLE_income_cert_priya.pdf`, `SAMPLE_marksheet_priya.pdf`, `SAMPLE_income_cert_rohan.pdf`, `SAMPLE_disability_cert_arjun.pdf`, `SAMPLE_offer_letter_meera.pdf`
+- **Fails (flagged with mismatch):** `SAMPLE_marksheet_ananya.pdf` under Category cert (`30%`), `SAMPLE_aadhaar_masked.pdf` under Category cert (`30%`), `SAMPLE_mismatched_income.pdf` under Income cert (`40%`), or any unrelated PDF (`25%`, `unknown`)
