@@ -44,7 +44,7 @@ const DashboardLayout = () => {
           <span className="font-heading font-extrabold text-base text-slate-900 dark:text-white">Scholar<span className="text-[#0F766E]">Nest</span></span>
           <div className="w-9" />
         </header>
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-24 max-w-7xl w-full mx-auto"><Outlet /></main>
+        <main className="flex-1 px-4 pt-4 pb-24 sm:px-6 sm:pt-6 sm:pb-24 lg:px-8 lg:pt-8 lg:pb-28 max-w-7xl w-full mx-auto"><Outlet /></main>
       </div>
       <ChatWidget />
     </div>
