@@ -9,7 +9,7 @@ export const getMeritList = async (req, res, next) => {
 
     const apps = await Application.find({
       schemeId: scheme._id,
-      status: { $in: ['Submitted', 'Approved'] }
+      status: 'Approved'
     })
       .populate('studentId', 'name email')
       .lean();
