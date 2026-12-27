@@ -1,12 +1,15 @@
-import React, { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { GraduationCap, LayoutDashboard, LogOut, Menu, Moon, Sun, X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { GraduationCap, Home, LayoutDashboard, LogOut, Menu, Moon, Sparkles, Sun, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+  const { pathname } = useLocation();
   const { user, isAuthenticated, logout } = useAuth();
   const { lang, setLang, t, languages } = useLanguage();
   const { isDark, toggleTheme } = useTheme();
@@ -14,18 +17,33 @@ const Navbar = () => {
 
   const homeTarget = user?.role === 'admin' ? '/admin' : '/student';
   const navItems = [
-    { to: '/', label: t('nav.home'), end: true },
-    { to: '/eligibility', label: t('nav.eligibility') }
+    { to: '/', label: t('nav.home'), icon: Home, end: true },
+    { to: '/eligibility', label: t('nav.eligibility'), icon: Sparkles }
   ];
+
+  useEffect(() => {
+    setMenuOpen(false);
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onDocClick = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, [menuOpen]);
 
   const handleLogout = () => {
     logout();
     setOpen(false);
+    setMenuOpen(false);
     navigate('/');
   };
 
   const linkCls = ({ isActive }) =>
-    `px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+    `flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
       isActive
         ? 'text-[#0F766E] dark:text-tealbrand-300 bg-tealbrand-50 dark:bg-tealbrand-900/30 font-semibold'
         : 'text-slate-600 dark:text-slate-300 hover:text-[#0F766E] dark:hover:text-tealbrand-300 hover:bg-stone-100 dark:hover:bg-slate-800'
@@ -34,25 +52,47 @@ const Navbar = () => {
   return (
     <header className="sticky top-0 z-40 bg-[#FAF7F2]/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-stone-200/80 dark:border-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2.5 shrink-0">
-          <div className="w-9 h-9 rounded-xl bg-[#0F766E] flex items-center justify-center shadow-sm">
-            <GraduationCap className="w-5 h-5 text-white" />
-          </div>
-          <div className="leading-tight">
-            <span className="font-heading font-extrabold text-lg text-slate-900 dark:text-white">
-              Scholar<span className="text-[#0F766E] dark:text-tealbrand-400">Nest</span>
-            </span>
-            <span className="hidden sm:block text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              {t('brand.portalSub')}
-            </span>
-          </div>
-        </Link>
+        <div className="flex items-center gap-3 shrink-0" ref={menuRef}>
+          <div className="relative hidden md:block">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label="Menu"
+              aria-expanded={menuOpen}
+              className={`p-2 rounded-xl border transition-colors ${
+                menuOpen
+                  ? 'border-[#0F766E] bg-tealbrand-50 dark:bg-tealbrand-900/30 text-[#0F766E] dark:text-tealbrand-300'
+                  : 'border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:text-[#0F766E] hover:border-[#0F766E]/50'
+              }`}
+            >
+              {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
 
-        <nav className="hidden md:flex items-center gap-1">
-          {navItems.map((i) => (
-            <NavLink key={i.to} to={i.to} end={i.end} className={linkCls}>{i.label}</NavLink>
-          ))}
-        </nav>
+            {menuOpen && (
+              <div className="absolute left-0 top-full mt-2 w-52 rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 shadow-lift p-2 space-y-1">
+                {navItems.map(({ to, label, icon: Icon, end }) => (
+                  <NavLink key={to} to={to} end={end} className={linkCls} onClick={() => setMenuOpen(false)}>
+                    <Icon className="w-4 h-4 shrink-0" /> {label}
+                  </NavLink>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <Link to="/" className="flex items-center gap-2.5 shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-[#0F766E] flex items-center justify-center shadow-sm">
+              <GraduationCap className="w-5 h-5 text-white" />
+            </div>
+            <div className="leading-tight">
+              <span className="font-heading font-extrabold text-lg text-slate-900 dark:text-white">
+                Scholar<span className="text-[#0F766E] dark:text-tealbrand-400">Nest</span>
+              </span>
+              <span className="hidden sm:block text-[10px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                {t('brand.portalSub')}
+              </span>
+            </div>
+          </Link>
+        </div>
 
         <div className="hidden md:flex items-center gap-2">
           <div className="flex items-center rounded-xl border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-0.5">
@@ -110,8 +150,10 @@ const Navbar = () => {
       {open && (
         <div className="md:hidden border-t border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-4 space-y-3">
           <div className="flex flex-col gap-1">
-            {navItems.map((i) => (
-              <NavLink key={i.to} to={i.to} end={i.end} className={linkCls} onClick={() => setOpen(false)}>{i.label}</NavLink>
+            {navItems.map(({ to, label, icon: Icon, end }) => (
+              <NavLink key={to} to={to} end={end} className={linkCls} onClick={() => setOpen(false)}>
+                <Icon className="w-4 h-4 shrink-0" /> {label}
+              </NavLink>
             ))}
           </div>
           <div className="flex gap-1.5 pt-2 border-t border-stone-100 dark:border-slate-800">
